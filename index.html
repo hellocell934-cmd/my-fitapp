@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FitWeek - Home Workout Coach</title>
+<meta name="claude:search" content="A mobile-first home workout app with a weekly schedule, animated exercise demonstrations, a guided workout player with automatic sets and rest timers, a spoken voice coach, and progress tracking. Dark fitness-app look with circular timers. Works like a personal trainer app for no-equipment workouts.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#0b0f17;--card:#151b27;--card2:#1c2433;--line:#263045;--tx:#eef2fa;--mu:#98a3ba;--ac:#3ddc97;--ac2:#6c8cff;--warn:#ffb347;--bad:#ff6b6b;--ac-tx:#06210f;--body:#e8ecf4;--far:#7d869b;--shadow:0 8px 24px rgba(0,0,0,.35)}
+[data-theme=light]{--bg:#f2f5fa;--card:#fff;--card2:#eaeff7;--line:#d6dde9;--tx:#121826;--mu:#5d6985;--ac:#12a566;--ac2:#3d5bd9;--warn:#c77700;--bad:#d63c3c;--ac-tx:#fff;--body:#1d2536;--far:#8a93a8;--shadow:0 6px 18px rgba(20,30,60,.12)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+body{min-height:100vh;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+h1,h2,h3,p{margin:0}
+h1{font-size:26px;letter-spacing:-.4px}h2{font-size:19px}h3{font-size:16px}
+.mu{color:var(--mu)}.sm{font-size:13px}.xs{font-size:12px}
+#screen{padding:calc(16px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto}
+.scr{animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:20}
+#nav .in{display:flex;width:100%;max-width:620px}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--mu);font-size:11px;font-weight:600;border-radius:14px;transition:color .2s}
+#nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+#nav button.on{color:var(--ac)}#nav button.on svg{transform:translateY(-2px) scale(1.1)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 22%,var(--card)),color-mix(in srgb,var(--ac2) 22%,var(--card)));position:relative;overflow:hidden}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ac);color:var(--ac-tx);font-weight:700;border-radius:16px;padding:14px 20px;transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.97)}.btn.big{width:100%;font-size:18px;padding:17px}
+.btn.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+.btn.warn{background:color-mix(in srgb,var(--warn) 25%,var(--card2));color:var(--tx);border:1px solid var(--warn)}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.sm{padding:9px 14px;font-size:14px;border-radius:12px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.row{display:flex;align-items:center;gap:12px}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}.g8{gap:8px}.col{display:flex;flex-direction:column}
+.mt{margin-top:12px}.mt2{margin-top:20px}.mb{margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:12px;color:var(--mu);font-weight:600}
+.chip.ac{color:var(--ac);border-color:color-mix(in srgb,var(--ac) 50%,var(--line))}
+.bar{height:8px;border-radius:9px;background:var(--card2);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:9px;transition:width .5s ease}
+.week{display:flex;gap:6px;justify-content:space-between}
+.day{flex:1;text-align:center;font-size:11px;color:var(--mu);font-weight:600}
+.day b{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;max-width:40px;margin:4px auto 0;border-radius:50%;background:var(--card2);border:2px solid transparent;font-size:14px;color:var(--tx)}
+.day.today b{border-color:var(--ac2)}.day.done b{background:var(--ac);color:var(--ac-tx)}
+.xrow{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:var(--card2);margin-bottom:8px;width:100%;text-align:left;transition:transform .12s}
+.xrow:active{transform:scale(.985)}
+.xrow .th{width:54px;height:54px;border-radius:14px;background:var(--card);flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.xrow .th svg{width:100%;height:100%}
+.xrow .t{flex:1;min-width:0}.xrow .t b{display:block}
+.xrow.done{opacity:.6}.xrow.done .ck{background:var(--ac);color:var(--ac-tx)}
+.ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.seg{display:flex;background:var(--card2);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;padding:9px 4px;border-radius:11px;font-weight:600;font-size:14px;color:var(--mu)}
+.seg button.on{background:var(--ac);color:var(--ac-tx)}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border-bottom:0}
+.sw{position:relative;width:50px;height:30px;border-radius:30px;background:var(--card2);border:1px solid var(--line);flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mu);transition:transform .2s,background .2s}
+.sw.on{background:var(--ac)}.sw.on::after{transform:translateX(20px);background:#fff}
+.stp{display:flex;align-items:center;gap:8px}
+.stp button{width:38px;height:38px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:20px;font-weight:700}
+.stp output{min-width:56px;text-align:center;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--ac)}
+select{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;max-width:100%}
+.demo{background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--ac2) 14%,var(--card2)),var(--card2));border-radius:20px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.demo svg.stage{display:block;width:100%;height:auto}
+.demo .tag{position:absolute;left:10px;top:10px}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.strip div{background:var(--card2);border-radius:14px;padding:6px;text-align:center;border:1px solid var(--line)}
+.strip svg{width:100%;height:auto;display:block}
+.strip small{display:block;font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+ol.steps{padding-left:0;margin:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:8px 0 8px 38px;border-bottom:1px dashed var(--line)}
+ol.steps li:last-child{border:0}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:26px;height:26px;border-radius:50%;background:var(--ac);color:var(--ac-tx);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+ul.mist{margin:0;padding-left:0;list-style:none}ul.mist li{padding:6px 0 6px 28px;position:relative}
+ul.mist li::before{content:"✕";position:absolute;left:0;color:var(--bad);font-weight:800}
+.safe{border-color:color-mix(in srgb,var(--warn) 55%,var(--line));background:color-mix(in srgb,var(--warn) 9%,var(--card))}
+#layer,#modal{position:fixed;inset:0;z-index:50;display:none}
+#layer.open{display:block;background:var(--bg);overflow-y:auto;animation:slideUp .3s ease both}
+#layer .pad{padding:calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto}
+#modal.open{display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);z-index:80}
+#modal .sheet{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));animation:slideUp .25s ease both;max-height:90vh;overflow:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.ib{width:42px;height:42px;border-radius:14px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.ib.on{background:var(--bad);color:#fff}
+.ring{position:relative;width:min(62vw,250px);aspect-ratio:1;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .bg{stroke:var(--card2)}.ring .fg{stroke:var(--ac);transition:stroke-dashoffset .25s linear,stroke .3s}
+.ring.rest .fg{stroke:var(--ac2)}.ring.prep .fg{stroke:var(--warn)}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .big{font-size:52px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.ring .lab{font-size:13px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+.pulse{animation:pulse .6s ease}
+@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+.dots{display:flex;gap:8px;justify-content:center}.dots i{width:12px;height:12px;border-radius:50%;background:var(--card2);border:2px solid var(--line)}
+.dots i.d{background:var(--ac);border-color:var(--ac)}.dots i.c{border-color:var(--ac2);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac2) 30%,transparent)}
+.ctl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:13px;color:var(--mu)}
+.cal span.h{aspect-ratio:auto;font-size:11px;font-weight:700}
+.cal span.d1{background:color-mix(in srgb,var(--ac) 55%,var(--card2));color:var(--tx);font-weight:700}
+.cal span.td{outline:2px solid var(--ac2)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:120px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mu);gap:4px}
+.chart i{display:block;width:100%;background:linear-gradient(var(--ac2),var(--ac));border-radius:8px 8px 3px 3px;min-height:3px;transition:height .5s}
+.stat{flex:1;background:var(--card2);border-radius:16px;padding:12px;text-align:center}.stat b{display:block;font-size:24px}
+.warnbar{font-size:13px;color:var(--warn);text-align:center;padding:6px}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:14px;z-index:90;font-size:14px;display:none;box-shadow:var(--shadow);max-width:90vw;text-align:center}
+.hl{color:var(--ac)}
+/* demo animations */
+.arr{stroke:var(--warn);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;animation:arr 1.4s ease-in-out infinite}
+@keyframes arr{0%,100%{opacity:.35}50%{opacity:1}}
+.guide{stroke:var(--ac);stroke-width:1.6;stroke-dasharray:4 4;opacity:.8;fill:none}
+.fk{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.face .skin{fill:color-mix(in srgb,var(--ac2) 25%,var(--card));stroke:var(--body);stroke-width:2.5}
+.face .ft{fill:none;stroke:var(--body);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.face .hand{fill:var(--ac);opacity:.9}
+@keyframes browUp{0%,15%,100%{transform:translateY(0)}45%,70%{transform:translateY(-9px)}}
+@keyframes eyeWide{0%,15%,100%{transform:scaleY(1)}45%,70%{transform:scaleY(1.35)}}
+@keyframes lidClose{0%,10%{transform:scaleY(.15)}45%,80%{transform:scaleY(1)}100%{transform:scaleY(.15)}}
+@keyframes jawDrop{0%,12%,100%{transform:translateY(0)}45%,65%{transform:translateY(11px)}}
+@keyframes mCircL{0%{transform:translate(0,-7px)}25%{transform:translate(7px,0)}50%{transform:translate(0,7px)}75%{transform:translate(-7px,0)}100%{transform:translate(0,-7px)}}
+@keyframes mCircR{0%{transform:translate(0,-7px)}25%{transform:translate(-7px,0)}50%{transform:translate(0,7px)}75%{transform:translate(7px,0)}100%{transform:translate(0,-7px)}}
+@keyframes breathe{0%,100%{transform:scale(.92);opacity:.25}50%{transform:scale(1.08);opacity:.6}}
+@keyframes tiltN{0%,6%{transform:rotate(0)}14%,20%{transform:rotate(-22deg)}28%,32%{transform:rotate(0)}40%,46%{transform:rotate(22deg)}54%,100%{transform:rotate(0)}}
+@keyframes turnN{0%,56%{transform:translateX(0)}64%,70%{transform:translateX(-10px)}78%,82%{transform:translateX(0)}90%,94%{transform:translateX(10px)}100%{transform:translateX(0)}}
+@keyframes linesIn{0%,15%,100%{opacity:0}45%,70%{opacity:.75}}
+@keyframes mouthO{0%,12%,100%{transform:scaleY(.08)}45%,65%{transform:scaleY(1)}}
+.tb{transform-box:view-box}
+</style>
+</head>
+<body>
+<div id="app"><main id="screen"></main>
+<nav id="nav"><div class="in">
+<button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+<button data-tab="schedule"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Schedule</button>
+<button data-tab="progress"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Progress</button>
+<button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</div></nav></div>
+<div id="layer"></div><div id="modal"></div><div id="toast"></div>
+<script>
+"use strict";
+/* ================= DATA: poses, exercises, schedule ================= */
+const ST = {x:100,t:8,a1:[35,150],a2:[25,160],l1:[22,-4],l2:[-18,-8]};          // boxing stance + guard
+const STD = Object.assign({},ST,{a1:[5,5],a2:[5,5]});                              // stance, hands down
+const JAB = Object.assign({},ST,{t:6,a1:[88,92]});
+const CROSS = Object.assign({},ST,{t:18,a2:[88,92],l2:[-25,-20]});
+const SLIP = {x:100,t:26,a1:[35,150],a2:[25,160],l1:[40,-15],l2:[-30,-20],n:-10};
+const PLK = {x:95,t:64,a1:[0,0],a2:[0,0],l1:[-64,-64],f1:70,f2:70};
+const PLK_TAB = {x:88,t:75,a1:[0,0],a2:[0,0],l1:[0,-90],f1:180,f2:180,n:15};
+const FPLK = {x:95,t:77,a1:[0,90],a2:[0,90],l1:[-77,-77],f1:70,f2:70};
+const FPLK_TAB = {x:88,t:100,a1:[0,90],a2:[0,90],l1:[0,-90],f1:180,f2:180,n:10};
+const FST = {x:100,aL:[-25,-165],aR:[25,165],lL:[-12,-12],lR:[12,12]};
+
+const EX = {};
+function X(id,o){o.id=id;EX[id]=o;}
+
+X("squat",{tempo:3.5,name:"Squats",type:"reps",sets:3,reps:10,rest:45,unit:"",muscles:["Quadriceps","Glutes","Hamstrings","Core"],
+ start:"Stand tall with feet shoulder-width apart, toes turned out a little, arms relaxed at your sides.",
+ steps:["Raise your arms in front of you to help your balance.","Push your hips back as if you are sitting down onto a chair, and bend your knees.","Lower until your thighs are about level with the floor, or only as far as feels comfortable.","Keep your chest lifted, your weight through your whole foot, and your knees in line with your toes.","Press through your feet to stand tall again."],
+ mistakes:["Knees collapsing inward","Heels lifting off the floor","Rounding your back","Going lower than feels comfortable or holding your breath"],
+ breathing:"Breathe in as you lower down. Breathe out as you stand up.",
+ easier:"Squat to a chair and lightly touch it, or make the movement smaller.",
+ how:"Stand with feet shoulder-width apart. Push your hips back like sitting on a chair, then stand up tall.",
+ cues:["Chest up, knees in line with your toes.","Weight in your whole foot.","Only go as low as feels good."],
+ demo:{v:"s",fr:[{x:102,a1:[0,0]},{x:82,t:35,a1:[90,90],l1:[85,-8]}],fin:1,hl:["legs"],arrows:[["M58 44 L58 88",1],["M96 60 L78 66"]]}});
+
+X("lunge",{name:"Reverse lunges",type:"reps",sets:2,reps:8,rest:45,unit:"per leg",muscles:["Quadriceps","Glutes","Hamstrings","Balance muscles"],
+ start:"Stand tall with feet hip-width apart, hands on your hips or held in front of you. A wall or chair nearby helps with balance.",
+ steps:["Take a controlled step backward with one foot.","Lower your hips straight down until both knees are bent to about 90 degrees, or less if that is more comfortable.","Keep your front knee over your ankle and your chest tall.","Push through your front foot to bring your back foot forward again.","Repeat, then switch legs."],
+ mistakes:["Front knee pushing far past your toes","Leaning forward","Taking a step that is too short or too long","Dropping the back knee onto the floor"],
+ breathing:"Breathe in as you step back and lower. Breathe out as you push up.",
+ easier:"Hold a wall or chair for balance and make the step smaller, or do a gentle split squat without stepping.",
+ how:"Step one foot back and lower your hips straight down. Push through your front foot to return. Switch legs each rep.",
+ cues:["Stay tall through your chest.","Front knee over the ankle.","Slow and steady."],
+ demo:{v:"s",fr:[{x:100,a1:[0,0]},{x:76,t:5,a1:[10,100],l1:[88,2],l2:[-12,-100],f2:30}],fin:1,hl:["legs"],arrows:[["M92 108 L58 108"],["M140 58 L140 96",1]]}});
+
+X("bridge",{name:"Glute bridges",type:"reps",sets:3,reps:12,rest:30,unit:"",muscles:["Glutes","Hamstrings","Lower back","Core"],
+ start:"Lie on your back with knees bent, feet flat on the floor hip-width apart, arms resting by your sides.",
+ steps:["Press your feet into the floor and tighten your stomach lightly.","Lift your hips until your shoulders, hips and knees form a straight line.","Squeeze your glutes at the top for one second.","Lower down slowly, one part of your back at a time."],
+ mistakes:["Arching your lower back too much","Pushing up through your toes","Letting your knees fall apart","Rushing the lowering part"],
+ breathing:"Breathe out as you lift. Breathe in as you lower.",
+ easier:"Lift only a small amount, and skip the pause at the top.",
+ how:"Lie on your back with knees bent. Squeeze your glutes and lift your hips until your body makes a straight line, then lower slowly.",
+ cues:["Push through your heels.","Squeeze at the top.","Lower slowly."],
+ demo:{v:"s",mat:1,fr:[{x:90,t:-90,a1:[90,90],a2:[90,90],l1:[140,40]},{x:96.5,t:-115,a1:[90,90],a2:[90,90],l1:[115,5]}],fin:1,hl:["legs"],arrows:[["M100 62 L100 92",1]]}});
+
+X("calf",{name:"Calf raises",type:"reps",sets:3,reps:15,rest:30,unit:"",muscles:["Calves","Ankles","Balance muscles"],
+ start:"Stand tall with feet hip-width apart. Rest your fingertips on a wall or chair for balance.",
+ steps:["Press through the balls of your feet and rise up onto your toes.","Pause for one second at the top.","Lower your heels slowly back down.","Keep your knees straight but not locked."],
+ mistakes:["Rolling your ankles outward","Bouncing quickly","Leaning forward","Locking your knees"],
+ breathing:"Breathe out as you rise. Breathe in as you lower.",
+ easier:"Hold the wall with your whole hand and rise just a little.",
+ how:"Stand tall, holding a wall if you like. Rise up onto your toes, pause, and lower your heels slowly.",
+ cues:["Rise tall.","Slow on the way down.","Keep your ankles straight."],
+ demo:{v:"s",fr:[{x:100,a1:[8,8]},{x:100,a1:[8,8],f1:62,f2:62}],fin:1,hl:["legs"],arrows:[["M126 100 L126 66"]]}});
+
+X("wallsit",{name:"Wall sit",type:"time",sets:3,secs:20,rest:45,unit:"",muscles:["Quadriceps","Glutes","Core"],
+ start:"Stand with your back against a wall and your feet about a step in front of you.",
+ steps:["Slide your back down the wall slowly.","Stop when your knees are bent as far as feels comfortable, ideally about 90 degrees.","Keep your whole back against the wall and your knees over your ankles.","Rest your hands on your thighs, not on your knees.","Hold, then slide back up."],
+ mistakes:["Knees past your toes","Pushing your hands onto your knees","Holding your breath","Sliding lower than is comfortable"],
+ breathing:"Breathe slowly and steadily. Do not hold your breath.",
+ easier:"Slide down only a little, so your knees are bent much less, and hold for a shorter time.",
+ how:"Lean your back on a wall and slide down until your knees are bent. Hold there, breathing slowly.",
+ cues:["Back flat on the wall.","Breathe slowly.","Come up if your legs shake too much."],
+ demo:{v:"s",wall:91,fr:[{x:96,l1:[25,25],a1:[0,0]},{x:96,l1:[90,0],a1:[12,100],hold:1800}],fin:1,hl:["legs"],arrows:[["M152 52 L152 90"]]}});
+
+X("birddog",{tempo:4,name:"Bird dogs",type:"reps",sets:2,reps:8,rest:30,unit:"per side",muscles:["Core","Lower back","Glutes","Shoulders"],
+ start:"Kneel on all fours with hands under your shoulders and knees under your hips. Keep your back flat.",
+ steps:["Tighten your stomach gently.","Reach one arm forward and the opposite leg straight back at the same time.","Keep your hips level and your neck long, looking at the floor.","Hold for one or two seconds.","Return slowly to the start and switch sides."],
+ mistakes:["Arching or sagging your lower back","Rotating your hips","Lifting your leg too high","Rushing the movement"],
+ breathing:"Breathe out as you reach. Breathe in as you return.",
+ easier:"Lift only the arm, or only the leg, until you feel steady.",
+ how:"On hands and knees, reach one arm forward and the opposite leg back. Hold briefly, return, then switch sides.",
+ cues:["Keep your hips level.","Long neck, look at the floor.","Slow and balanced."],
+ demo:{v:"s",mat:1,fr:[PLK_TAB,{x:88,t:75,a1:[88,88],a2:[0,0],l1:[0,-90],l2:[-95,-95],f1:180,f2:180,n:15},PLK_TAB,{x:88,t:75,a1:[0,0],a2:[88,88],l1:[-95,-95],l2:[0,-90],f1:180,f2:180,n:15}],fin:1,hl:["core"],arrows:[["M148 70 L184 70"],["M52 80 L16 80"]]}});
+
+X("deadbug",{tempo:4,name:"Dead bugs",type:"reps",sets:2,reps:8,rest:30,unit:"per side",muscles:["Deep core","Hip flexors","Shoulders"],
+ start:"Lie on your back with arms reaching to the ceiling and knees bent over your hips, shins level with the floor.",
+ steps:["Press your lower back gently toward the floor.","Slowly lower one arm overhead and straighten the opposite leg, hovering above the floor.","Keep your lower back from arching away from the floor.","Return to the start with control.","Switch sides."],
+ mistakes:["Lower back lifting off the floor","Moving too fast","Lowering the leg too far","Holding your breath"],
+ breathing:"Breathe out as you extend. Breathe in as you return.",
+ easier:"Move only your legs, one heel tapping down at a time, keeping your arms up.",
+ how:"Lie on your back with arms up and knees bent. Lower the opposite arm and leg slowly, then return and switch.",
+ cues:["Lower back stays down.","Move slowly.","Breathe out as you reach."],
+ demo:{v:"s",mat:1,fr:[{x:118,t:-90,a1:[180,180],a2:[180,180],l1:[180,90],l2:[180,90],f1:-90,f2:-90},{x:118,t:-90,a1:[180,180],a2:[-95,-95],l1:[100,100],l2:[180,90],f1:-90,f2:-90},{x:118,t:-90,a1:[180,180],a2:[180,180],l1:[180,90],l2:[180,90],f1:-90,f2:-90},{x:118,t:-90,a1:[-95,-95],a2:[180,180],l1:[180,90],l2:[100,100],f1:-90,f2:-90}],fin:1,hl:["core"],arrows:[["M62 98 L32 98"],["M134 94 L176 94"]]}});
+
+X("highplank",{name:"High plank",type:"time",sets:2,secs:20,rest:40,unit:"",muscles:["Core","Shoulders","Chest","Glutes"],
+ start:"Start on hands and knees with your hands under your shoulders.",
+ steps:["Step or walk your feet back until your body forms one straight line from head to heels.","Keep your hands under your shoulders and your fingers spread.","Tighten your stomach and squeeze your glutes.","Look at the floor so your neck stays long.","Hold, breathing steadily, then lower your knees to rest."],
+ mistakes:["Hips sagging down","Hips piking up","Shoulders creeping to your ears","Holding your breath"],
+ breathing:"Breathe slowly and steadily. Do not hold your breath.",
+ easier:"Keep your knees on the floor, or place your hands on a bench, sofa or wall.",
+ how:"Place your hands under your shoulders and make a straight line from head to heels. Tighten your stomach and breathe.",
+ cues:["One straight line.","Squeeze your stomach and glutes.","Breathe, and rest when your form drops."],
+ demo:{v:"s",mat:1,fr:[PLK_TAB,PLK,Object.assign({},PLK,{hold:2000})],fin:1,hl:["core"],guides:[[45,118,142,76]]}});
+
+X("forearm",{name:"Forearm plank",type:"time",sets:2,secs:20,rest:40,unit:"",muscles:["Core","Shoulders","Glutes"],
+ start:"Kneel on the floor and place your forearms down with elbows directly under your shoulders.",
+ steps:["Step your feet back so your body forms one straight line.","Keep your elbows under your shoulders and your forearms parallel.","Tighten your stomach and glutes.","Keep your neck long and look at the floor.","Hold, then lower your knees to rest."],
+ mistakes:["Sagging hips","Elbows too far forward","Shrugging your shoulders","Holding your breath"],
+ breathing:"Breathe slowly and steadily.",
+ easier:"Keep your knees on the floor while holding the position.",
+ how:"Rest on your forearms with elbows under your shoulders. Make a straight line from head to heels and breathe.",
+ cues:["Elbows under shoulders.","Hips level.","Keep breathing."],
+ demo:{v:"s",mat:1,fr:[FPLK_TAB,FPLK,Object.assign({},FPLK,{hold:2000})],fin:1,hl:["core"],guides:[[42,114,142,92]]}});
+
+X("plank",{name:"Plank",type:"time",sets:2,secs:20,rest:40,unit:"",muscles:["Core","Shoulders","Glutes"],
+ start:"Start on hands and knees, then set up for a plank on your hands or forearms, whichever is comfortable.",
+ steps:["Step your feet back so your body forms one straight line from head to heels.","Tighten your stomach and glutes.","Keep your neck long and look at the floor.","Hold while breathing steadily.","Lower your knees to rest."],
+ mistakes:["Hips sagging or lifting","Shoulders near your ears","Holding your breath","Staying in the hold after your form has gone"],
+ breathing:"Breathe slowly and steadily.",
+ easier:"Hold with your knees on the floor, or lean on a wall or sofa.",
+ how:"Make a straight line from head to heels on your hands or forearms. Tighten your stomach and keep breathing.",
+ cues:["Straight line.","Tight stomach.","Stop if you feel pain in your back."],
+ demo:{v:"s",mat:1,fr:[PLK_TAB,PLK,Object.assign({},PLK,{hold:2000})],fin:1,hl:["core"],guides:[[45,118,142,76]]}});
+
+X("march",{name:"Marching in place",type:"time",sets:2,secs:40,rest:20,unit:"",muscles:["Hip flexors","Quadriceps","Calves","Heart and lungs"],
+ start:"Stand tall with feet hip-width apart, arms bent at your sides.",
+ steps:["Lift one knee up to a comfortable height.","Lower it and lift the other knee.","Swing your opposite arm with each knee.","Keep a steady, easy rhythm and stand tall.","Land softly on the balls of your feet."],
+ mistakes:["Leaning back","Stomping hard","Holding your breath","Going too fast to keep control"],
+ breathing:"Breathe naturally. You should be able to talk.",
+ easier:"Lift your knees lower and march more slowly.",
+ how:"Stand tall and march on the spot, lifting your knees and swinging your arms. Keep it easy and breathe naturally.",
+ cues:["Stand tall.","Soft, light steps.","Easy breathing."],
+ demo:{v:"s",speed:520,hold:60,fr:[{x:100,a1:[-10,60],a2:[10,60]},{x:100,l1:[85,5],a1:[-30,0],a2:[45,110]},{x:100,a1:[-10,60],a2:[10,60]},{x:100,l2:[85,5],a1:[45,110],a2:[-30,0]}],fin:1,hl:["legs"],arrows:[["M130 104 L130 74"]]}});
+
+X("stepjack",{name:"Step jacks",type:"time",sets:3,secs:30,rest:30,unit:"",muscles:["Shoulders","Legs","Heart and lungs"],
+ start:"Stand tall with feet together and arms by your sides.",
+ steps:["Step one foot out to the side as you raise both arms overhead.","Bring your foot back in and lower your arms.","Step the other foot out and raise your arms again.","Keep it low-impact: no jumping.","Find a steady rhythm."],
+ mistakes:["Jumping when you mean to step","Arching your back","Shrugging your shoulders as you reach","Holding your breath"],
+ breathing:"Breathe naturally and steadily.",
+ easier:"Raise your arms only to shoulder height and step more slowly.",
+ how:"Step one foot out to the side and raise your arms overhead. Step back in and repeat on the other side.",
+ cues:["Step, do not jump.","Reach tall.","Breathe naturally."],
+ demo:{v:"f",speed:520,hold:60,fr:[{x:100,aL:[0,0],aR:[0,0],lL:[0,0],lR:[0,0]},{x:96,aL:[-150,-165],aR:[150,165],lL:[-18,-18],lR:[0,0]},{x:100,aL:[0,0],aR:[0,0],lL:[0,0],lR:[0,0]},{x:104,aL:[-150,-165],aR:[150,165],lL:[0,0],lR:[18,18]}],fin:1,hl:["legs","arms"],arrows:[["M56 120 L72 120"],["M144 120 L128 120"]]}});
+
+X("shadow",{name:"Shadowboxing",type:"time",sets:3,secs:45,rest:30,unit:"",muscles:["Shoulders","Core","Legs","Heart and lungs"],
+ start:"Stand in a boxing stance: feet a bit wider than your hips, one foot slightly back, knees soft, hands up near your chin.",
+ steps:["Keep your hands up in a guard position.","Throw light, relaxed jabs and crosses into the air. Do not hit anything.","Stop each punch before your elbow locks out.","Bring your hand straight back to your chin each time.","Stay light on your feet and keep your eyes forward."],
+ mistakes:["Locking out your elbows","Dropping your guard","Standing flat-footed","Punching hard into the air"],
+ breathing:"Breathe out sharply and softly with each punch.",
+ easier:"Punch slowly with no footwork, one punch at a time.",
+ how:"Stand in your stance with hands up. Throw light jabs and crosses into the air and bring your hands back to your chin.",
+ cues:["Hands back to your chin.","Soft elbows.","Light on your feet."],
+ demo:{v:"s",speed:420,hold:80,fr:[ST,JAB,ST,CROSS,ST],fin:1,hl:["arms"],arrows:[["M148 40 L184 40"]]}});
+
+X("footwork",{name:"Boxing footwork",type:"time",sets:3,secs:40,rest:30,unit:"",muscles:["Legs","Calves","Balance muscles","Heart and lungs"],
+ start:"Stand in your boxing stance with knees soft and hands up.",
+ steps:["Step forward with your front foot, then bring your back foot to follow.","Step back with your back foot, then bring your front foot to follow.","Keep your feet about shoulder-width apart; never cross them.","Stay light on the balls of your feet.","Keep your hands in your guard."],
+ mistakes:["Crossing your feet","Hopping too high","Standing on your heels","Dropping your hands"],
+ breathing:"Breathe naturally and steadily.",
+ easier:"Move more slowly and take smaller steps.",
+ how:"In your stance, step forward with the front foot and let the back foot follow. Then step back the same way.",
+ cues:["Front foot first, back foot follows.","Do not cross your feet.","Stay light."],
+ demo:{v:"s",speed:620,hold:100,fr:[Object.assign({},ST,{x:80}),Object.assign({},ST,{x:84,l1:[50,10]}),Object.assign({},ST,{x:92,l1:[38,-5],l2:[-30,-25]}),Object.assign({},ST,{x:96}),Object.assign({},ST,{x:92,l1:[38,-5],l2:[-30,-25]}),Object.assign({},ST,{x:84,l1:[50,10]})],fin:3,hl:["legs"],arrows:[["M56 132 L138 132",1]]}});
+
+X("punches",{name:"Controlled punches in the air",type:"time",sets:3,secs:40,rest:30,unit:"",muscles:["Shoulders","Triceps","Core"],
+ start:"Stand in your boxing stance with your hands up by your chin.",
+ steps:["Throw a slow, straight jab toward an imaginary target. Stop just before your elbow is fully straight.","Pause for a moment, then bring your hand straight back to your chin.","Throw a slow cross with your back hand, turning your hips gently.","Bring it back to your guard.","Keep every punch light and controlled. No hitting or contact."],
+ mistakes:["Snapping your elbows straight","Swinging wildly","Leaning your head forward","Forgetting to bring your hand back"],
+ breathing:"Breathe out gently with each punch.",
+ easier:"Punch slowly and only with your front hand.",
+ how:"Throw slow, straight jabs and crosses into the air. Stop before your elbow locks, then bring your hand back to your chin.",
+ cues:["Slow and controlled.","Hand back to your chin.","Do not lock out."],
+ demo:{v:"s",speed:900,hold:350,fr:[ST,JAB,Object.assign({},JAB,{hold:500}),ST,CROSS,ST],fin:1,hl:["arms"],arrows:[["M148 40 L184 40"]]}});
+
+X("intervals",{name:"Light cardio intervals",type:"time",sets:4,secs:30,rest:30,unit:"",muscles:["Legs","Heart and lungs"],
+ start:"Stand tall with relaxed shoulders and arms bent at your sides.",
+ steps:["Jog gently on the spot, or march with higher knees, for the work period.","Keep it light: you should still be able to speak in short sentences.","When the rest period starts, walk slowly and shake out your arms.","Repeat for each interval.","Slow down any time you need to."],
+ mistakes:["Starting too fast","Landing heavily","Holding your breath","Pushing on when you feel dizzy"],
+ breathing:"Breathe in through your nose and out through your mouth in an easy rhythm.",
+ easier:"March instead of jogging, and keep your feet low.",
+ how:"Jog lightly on the spot for the work period. Keep it easy enough to talk, and slow down whenever you need.",
+ cues:["Light on your feet.","You should be able to talk.","Slow down if you need to."],
+ demo:{v:"s",speed:300,hold:0,st:{x:100,a1:[-10,60],a2:[10,60]},fr:[{x:100,dy:3,l1:[60,-30],a1:[-45,40],a2:[50,125]},{x:100,dy:3,l2:[60,-30],a1:[50,125],a2:[-45,40]}],fin:1,hl:["legs"],arrows:[["M136 96 L136 70"]]}});
+
+X("wallpushup",{name:"Wall push-ups",type:"reps",sets:3,reps:10,rest:40,unit:"",muscles:["Chest","Shoulders","Triceps","Core"],
+ start:"Stand an arm's length from a wall. Place your hands on the wall at shoulder height, a little wider than your shoulders.",
+ steps:["Step your feet back slightly and keep your body in one straight line.","Bend your elbows and lean your chest toward the wall.","Keep your elbows at about 45 degrees from your body.","Push the wall away until your arms are straight.","Keep your stomach tight the whole time."],
+ mistakes:["Sticking your bottom out","Flaring your elbows wide","Letting your head poke forward","Moving too fast"],
+ breathing:"Breathe in as you lean in. Breathe out as you push away.",
+ easier:"Stand closer to the wall and make a smaller movement.",
+ how:"Place your hands on the wall and keep your body in a straight line. Bend your elbows to lean in, then push away.",
+ cues:["Body in one line.","Elbows at about 45 degrees.","Push the wall away."],
+ demo:{v:"s",wall:148,wr:1,fr:[{x:100,t:20,p1:[145.5,74.3,1],p2:[142.5,72.3,1],l1:[-20,-20]},{x:112.8,t:38,p1:[145.5,74.3,1],p2:[142.5,72.3,1],l1:[-38,-38]}],fin:1,hl:["arms"],arrows:[["M86 54 L114 54"]]}});
+
+X("shouldertap",{tempo:3,name:"Shoulder taps",type:"reps",sets:2,reps:8,rest:40,unit:"per side",muscles:["Core","Shoulders","Chest"],
+ start:"Get into a high plank with hands under your shoulders. Place your feet a little wider than hip-width for balance.",
+ steps:["Tighten your stomach and keep your hips level.","Lift one hand and gently tap the opposite shoulder.","Place it back down and tap with the other hand.","Keep your hips as still as you can, so they do not rock side to side.","Move slowly and rest when you need."],
+ mistakes:["Hips swaying from side to side","Rushing","Sagging in your lower back","Holding your breath"],
+ breathing:"Breathe steadily. Do not hold your breath.",
+ easier:"Keep your knees on the floor, or do the taps against a wall.",
+ how:"In a high plank, lift one hand and tap the opposite shoulder, then switch. Keep your hips still.",
+ cues:["Hips stay still.","Tight stomach.","Slow taps."],
+ demo:{v:"s",mat:1,fr:[PLK,Object.assign({},PLK,{a1:[100,-80]}),PLK,Object.assign({},PLK,{a2:[100,-80]})],fin:1,hl:["core","arms"],guides:[[45,118,142,76]],arrows:[["M152 74 Q142 54 124 68"]]}});
+
+X("armcircles",{name:"Arm circles",type:"time",sets:2,secs:30,rest:20,unit:"",muscles:["Shoulders","Upper back"],
+ start:"Stand tall with feet shoulder-width apart and arms stretched out to the sides at shoulder height.",
+ steps:["Make small circles with your arms, moving from your shoulders.","Do about half the time forward, then switch to backward.","Slowly make the circles a little bigger.","Keep your shoulders down and relaxed, away from your ears.","Keep your neck loose."],
+ mistakes:["Shrugging your shoulders","Circles that are too big or too fast","Arching your back","Holding your breath"],
+ breathing:"Breathe naturally.",
+ easier:"Make smaller circles and let your arms drop for a rest when needed.",
+ how:"Hold your arms out to the sides and make small circles. Do half forward and half backward, and keep your shoulders relaxed.",
+ cues:["Shoulders down.","Small, smooth circles.","Switch direction halfway."],
+ demo:{v:"f",speed:480,hold:0,fr:[{x:100,aL:[-90,-90],aR:[90,90]},{x:100,aL:[-125,-125],aR:[125,125]},{x:100,aL:[-90,-90],aR:[90,90]},{x:100,aL:[-55,-55],aR:[55,55]}],fin:1,hl:["arms"],arrows:[["M58 28 A11 11 0 1 0 60 42"],["M142 28 A11 11 0 1 1 140 42"]]}});
+
+X("superman",{tempo:4,name:"Superman exercise",type:"reps",sets:2,reps:8,rest:30,unit:"",muscles:["Lower back","Glutes","Upper back"],
+ start:"Lie face down on a mat with arms stretched out in front and legs straight. Rest your forehead lightly on the floor.",
+ steps:["Gently lift your arms, chest and legs a small distance off the floor.","Keep your neck long and look at the floor.","Hold for about two seconds.","Lower down slowly with control."],
+ mistakes:["Lifting too high","Cranking your neck up","Jerking the movement","Holding your breath"],
+ breathing:"Breathe out as you lift. Breathe in as you lower.",
+ easier:"Lift only your arms or only your legs, a very small distance.",
+ how:"Lie face down with arms forward. Lift your arms, chest and legs a little, hold for two seconds, then lower slowly.",
+ cues:["Small lift is enough.","Long neck.","Lower slowly."],
+ demo:{v:"s",mat:1,fr:[{x:70,t:90,a1:[90,90],a2:[90,90],l1:[-90,-90],f1:180,f2:180,n:0},{x:70,t:80,a1:[105,105],a2:[105,105],l1:[-100,-100],f1:180,f2:180,n:5,hold:1200}],fin:1,hl:["core"],arrows:[["M112 78 L112 58"],["M34 98 L34 78"]]}});
+
+X("stance",{name:"Boxing stance practice",type:"time",sets:2,secs:40,rest:30,unit:"",muscles:["Legs","Core","Balance muscles"],
+ start:"Stand tall with feet together and hands relaxed.",
+ steps:["Step one foot back so your feet are a bit wider than your hips.","Turn your back foot slightly outward and lift the heel a little.","Bend your knees softly and keep your weight balanced.","Bring your hands up in a guard.","Bounce gently on the balls of your feet, then check your balance."],
+ mistakes:["Feet in a straight line, like a tightrope","Locked knees","Weight on your heels","Standing too tense"],
+ breathing:"Breathe naturally and stay relaxed.",
+ easier:"Hold the stance still without bouncing.",
+ how:"Step one foot back, bend your knees softly, bring your hands up by your chin, and bounce gently.",
+ cues:["Soft knees.","Weight balanced.","Stay relaxed."],
+ demo:{v:"s",speed:650,hold:250,st:{x:100,a1:[5,5]},fr:[{x:100,a1:[5,5]},STD,ST,Object.assign({},ST,{dy:3}),ST],fin:2,hl:["legs"],arrows:[["M74 130 L50 130"]]}});
+
+X("guard",{name:"Guard positioning",type:"time",sets:2,secs:40,rest:30,unit:"",muscles:["Shoulders","Upper arms","Core"],
+ start:"Stand in your boxing stance with your hands lowered.",
+ steps:["Raise both fists so they are near your cheeks.","Keep your elbows pointing down and close to your ribs.","Tuck your chin slightly toward your chest.","Hold the guard, then lower and raise it again.","Keep your shoulders relaxed."],
+ mistakes:["Elbows flaring out","Hands too far from your face","Shoulders hunched up","Holding your breath"],
+ breathing:"Breathe naturally. Do not tense your shoulders.",
+ easier:"Hold the guard for shorter times, resting your arms in between.",
+ how:"Raise your fists near your cheeks, tuck your elbows to your ribs, and tuck your chin slightly. Lower and repeat.",
+ cues:["Elbows in.","Chin tucked.","Relax your shoulders."],
+ demo:{v:"s",speed:600,hold:350,fr:[STD,ST,Object.assign({},ST,{a1:[15,170],a2:[10,175],n:-12}),ST],fin:1,hl:["arms"],arrows:[["M142 80 L142 44"]]}});
+
+X("combos",{name:"Shadowboxing combinations",type:"time",sets:3,secs:45,rest:30,unit:"",muscles:["Shoulders","Core","Legs","Heart and lungs"],
+ start:"Stand in your boxing stance with your hands up near your chin.",
+ steps:["Practice a jab, then a cross: one, two.","Add a second jab: jab, jab, cross.","Add a small duck or bend of your knees after the combination.","Return to your guard after each combination.","Stay light, relaxed and non-contact. Rest between combinations if needed."],
+ mistakes:["Loading too many punches too quickly","Dropping your guard","Hitting hard into the air","Holding your breath"],
+ breathing:"Breathe out softly on each punch.",
+ easier:"Practice only jab then cross, slowly.",
+ how:"Practice jab, jab, cross, then bend your knees to duck, and return to guard. Keep it light and controlled.",
+ cues:["Guard up between combos.","Light and relaxed.","Breathe out as you punch."],
+ demo:{v:"s",speed:360,hold:60,fr:[ST,JAB,ST,JAB,CROSS,ST,SLIP,ST],fin:4,hl:["arms"],arrows:[["M148 40 L184 40"]]}});
+
+X("footwork2",{name:"Footwork practice",type:"time",sets:2,secs:40,rest:30,unit:"",muscles:["Legs","Calves","Balance muscles"],
+ start:"Stand with feet about shoulder-width apart, knees soft, hands up in guard.",
+ steps:["Step your left foot out to the left, then slide your right foot in to follow.","Step back to the middle the same way.","Step your right foot out to the right, then slide your left foot in.","Keep your feet shoulder-width apart; never cross them.","Stay light on the balls of your feet."],
+ mistakes:["Crossing your feet","Hopping","Standing too tall or stiff","Dropping your hands"],
+ breathing:"Breathe naturally and steadily.",
+ easier:"Take smaller steps, and slow right down.",
+ how:"Step one foot out to the side and slide the other foot after it. Return to the middle, then go the other way.",
+ cues:["Step, then slide.","Never cross your feet.","Stay light."],
+ demo:{v:"f",speed:480,hold:80,fr:[Object.assign({},FST,{x:100}),Object.assign({},FST,{x:92,lL:[-28,-28],lR:[22,22]}),Object.assign({},FST,{x:84}),Object.assign({},FST,{x:92,lL:[-28,-28],lR:[22,22]}),Object.assign({},FST,{x:100}),Object.assign({},FST,{x:108,lR:[28,28],lL:[-22,-22]}),Object.assign({},FST,{x:116}),Object.assign({},FST,{x:108,lR:[28,28],lL:[-22,-22]})],fin:2,hl:["legs"],arrows:[["M56 130 L144 130",1]]}});
+
+X("coordination",{name:"Coordination exercises",type:"time",sets:2,secs:40,rest:30,unit:"",muscles:["Balance muscles","Shoulders","Hip flexors"],
+ start:"Stand tall with feet hip-width apart and arms relaxed.",
+ steps:["Raise your right arm overhead while lifting your left knee to a comfortable height.","Lower both and switch: left arm, right knee.","Keep a slow rhythm you can control.","When it feels easy, try tapping your hand to the opposite knee.","Stand near a wall if your balance feels unsteady."],
+ mistakes:["Rushing","Leaning your body to the side","Holding your breath","Lifting your knee too high"],
+ breathing:"Breathe naturally. Count your rhythm out loud if it helps.",
+ easier:"Move only your arms, or only your knees, until the rhythm feels easy.",
+ how:"Raise one arm and the opposite knee, then switch. Keep a slow, steady rhythm and stay balanced.",
+ cues:["Opposite arm and knee.","Slow rhythm.","Stay balanced."],
+ demo:{v:"f",speed:600,hold:150,fr:[{x:100},{x:100,aR:[165,175],lL:[-80,-3]},{x:100},{x:100,aL:[-165,-175],lR:[80,3]}],fin:1,hl:["arms","legs"],arrows:[["M146 32 L146 12"],["M48 92 L48 74"]]}});
+
+X("mobility",{name:"Gentle mobility exercises",type:"time",sets:2,secs:45,rest:15,unit:"",muscles:["Shoulders","Sides of your trunk","Spine","Hips"],
+ start:"Stand tall with feet hip-width apart and arms relaxed.",
+ steps:["Reach both arms slowly overhead as you breathe in.","Gently bend to one side, keeping both feet flat on the floor.","Return to the middle, then bend to the other side.","Lower your arms slowly as you breathe out.","Stay in a comfortable range; never force a stretch."],
+ mistakes:["Bouncing in a stretch","Leaning forward or back","Forcing past a comfortable range","Holding your breath"],
+ breathing:"Breathe in as you reach up. Breathe out as you bend or lower.",
+ easier:"Keep your arms lower, only to shoulder height, and make smaller bends.",
+ how:"Reach your arms overhead, bend gently to one side, return, then the other side. Stay in a comfortable range.",
+ cues:["Gentle, never forced.","Keep breathing.","Both feet flat."],
+ demo:{v:"f",speed:900,hold:250,fr:[{x:100},{x:100,aL:[-170,-175],aR:[170,175]},{x:100,tilt:12,aL:[-170,-175],aR:[170,175]},{x:100,aL:[-170,-175],aR:[170,175]},{x:100,tilt:-12,aL:[-170,-175],aR:[170,175]},{x:100,aL:[-170,-175],aR:[170,175]}],fin:2,hl:["core"],arrows:[["M62 36 Q100 6 138 36",1]]}});
+
+X("facerelax",{name:"Facial relaxation",type:"time",sets:2,secs:40,rest:15,unit:"",muscles:["Forehead","Around the eyes","Cheeks","Jaw"],
+ start:"Sit or stand comfortably with your shoulders relaxed and your eyes closed or softly resting.",
+ steps:["Let your forehead go soft, as if smoothing it out from the middle outward.","Relax the space between your eyebrows and let your eyelids feel heavy.","Unclench your teeth. Keep your lips lightly together and your tongue resting in your mouth.","Let your cheeks and jaw feel loose.","Breathe slowly and notice any tension melting away."],
+ mistakes:["Scrunching or forcing your face","Clenching your jaw","Holding your breath","Rushing"],
+ breathing:"Breathe in slowly through your nose for about four counts. Breathe out for about six.",
+ easier:"Lie down comfortably and just breathe.",
+ how:"Close your eyes. Soften your forehead, relax your eyelids, unclench your jaw, and breathe slowly.",
+ cues:["Soft forehead.","Loose jaw.","Slow, easy breaths."],
+ demo:{v:"face",kind:"relax"},face:1,
+ note:"A relaxation and mobility activity. It does not change the shape of your face or bones."});
+
+X("jaw",{name:"Gentle jaw mobility",type:"reps",sets:2,reps:8,rest:15,unit:"",muscles:["Jaw muscles","Cheeks"],
+ start:"Sit tall with your shoulders relaxed, lips together and teeth slightly apart. Rest your tongue gently on the roof of your mouth.",
+ steps:["Slowly let your jaw drop open a small, comfortable amount.","Close it slowly and softly.","Repeat a few times, then slide your jaw very slightly from side to side.","Keep every movement small, slow and pain-free.","Stop if anything hurts."],
+ mistakes:["Opening wide or forcing","Moving quickly","Pushing through clicking or pain","Clenching your teeth"],
+ breathing:"Breathe in as your jaw opens a little, and out as it closes.",
+ easier:"Make the movement smaller, or just focus on relaxing your jaw.",
+ how:"Sit tall and let your jaw open a small amount, then close slowly. Keep it gentle and stop if anything hurts.",
+ cues:["Small and slow.","Never force it.","Stop if it hurts."],
+ demo:{v:"face",kind:"jaw"},face:1,
+ note:"If you have jaw pain, clicking, or other concerns, check with a doctor or dentist."});
+
+X("eyebrow",{name:"Eyebrow movements",type:"reps",sets:2,reps:10,rest:15,unit:"",muscles:["Forehead","Around the eyes"],
+ start:"Sit comfortably with your face relaxed and your eyes open.",
+ steps:["Gently raise both eyebrows as if you are a little surprised.","Hold for one or two seconds.","Slowly let them relax back down.","Then gently draw your eyebrows together, and release.","Always finish with a soft, relaxed forehead."],
+ mistakes:["Raising them as high as possible","Frowning hard","Holding your breath","Tensing your neck or shoulders"],
+ breathing:"Breathe in as your eyebrows rise. Breathe out as they relax.",
+ easier:"Make the movement smaller and do fewer repetitions.",
+ how:"Gently raise your eyebrows, hold for a second, then relax. Then gently draw them together and release.",
+ cues:["Gentle, not strained.","Release fully.","Relaxed shoulders."],
+ demo:{v:"face",kind:"brow"},face:1,
+ note:"A relaxation and mobility activity. It does not change the shape of your face or bones."});
+
+X("facemassage",{name:"Gentle facial massage",type:"time",sets:2,secs:45,rest:15,unit:"",muscles:["Cheeks","Temples","Jaw muscles"],
+ start:"Sit comfortably with clean hands and relaxed shoulders. No products are needed.",
+ steps:["Place your fingertips on your cheeks.","Make slow, light circles, moving toward your ears.","Move to your temples and make small, gentle circles.","Glide softly along your jaw from your chin toward your ears.","Use very light pressure and keep it comfortable."],
+ mistakes:["Pressing hard","Dragging or pulling the skin","Moving too fast","Massaging over anything painful"],
+ breathing:"Breathe slowly and let your face feel soft.",
+ easier:"Use even lighter pressure, and shorten the time.",
+ how:"Use your fingertips to make slow, light circles on your cheeks and temples, and glide along your jaw. Keep it gentle.",
+ cues:["Light pressure.","Slow circles.","Stop if it feels sore."],
+ demo:{v:"face",kind:"massage"},face:1,
+ note:"A relaxation activity only. No skincare products are needed or recommended."});
+
+X("neck",{name:"Neck mobility",type:"reps",sets:2,reps:6,rest:15,unit:"per side",muscles:["Neck","Upper shoulders"],
+ start:"Sit or stand tall with your shoulders relaxed and your chin level.",
+ steps:["Slowly tilt your head so your ear moves toward your shoulder. Keep your shoulder down.","Hold for a moment, then return to the middle.","Repeat on the other side.","Slowly turn your head to look over each shoulder.","Move gently within a comfortable range; no full head circles."],
+ mistakes:["Lifting your shoulder to your ear","Pulling your head with your hand","Rolling your head in full circles","Pushing into pain or dizziness"],
+ breathing:"Breathe slowly and steadily as you move.",
+ easier:"Make smaller movements and skip the holds.",
+ how:"Slowly tilt your ear toward your shoulder, return, and switch. Then gently turn your head to look over each shoulder.",
+ cues:["Shoulders down.","Slow and gentle.","Stop if you feel dizzy."],
+ demo:{v:"face",kind:"neck"},face:1,
+ note:"Stop if you feel pain, tingling or dizziness."});
+
+X("posture",{name:"Posture exercises",type:"reps",sets:2,reps:8,rest:20,unit:"",muscles:["Deep neck muscles","Upper back","Core"],
+ start:"Stand with your back against a wall, heels a few inches away, looking straight ahead.",
+ steps:["Let the back of your head and shoulders rest gently on the wall.","Draw your chin straight back, as if making a gentle double chin.","Hold for about three seconds.","Relax and slide your shoulders down and back.","Walk away tall and keep that feeling."],
+ mistakes:["Tilting your chin up or down","Pushing your head hard into the wall","Arching your lower back","Holding your breath"],
+ breathing:"Breathe slowly in and out while you hold.",
+ easier:"Hold for one second only, with a smaller movement.",
+ how:"Stand with your back to the wall. Gently draw your chin straight back, hold for three seconds, and relax.",
+ cues:["Chin back, not down.","Shoulders down and back.","Tall and relaxed."],
+ demo:{v:"s",wall:96,speed:850,hold:300,fr:[{x:100,t:14,n:30,a1:[8,8]},{x:100,t:0,n:0,a1:[0,0]},{x:100,t:0,n:-10,a1:[0,0],hold:700},{x:100,t:0,n:0,a1:[0,0]}],fin:2,hl:["core"],arrows:[["M130 22 L112 22"]]}});
+
+/* ---------- additional exercises (warm-up, extra work, stretches) ---------- */
+const STAND={x:100};
+X("heelflick",{name:"Easy heel kicks",type:"time",sets:2,secs:40,rest:15,unit:"",muscles:["Hamstrings","Calves","Hips"],
+ start:"Stand tall with feet hip-width apart and arms relaxed at your sides.",
+ steps:["Lift one heel gently toward your bottom, then lower it.","Alternate legs in a relaxed rhythm.","Swing your arms gently as you go.","Keep your chest tall and your knees pointing down.","Keep it light and easy; this is just to warm up."],
+ mistakes:["Leaning forward","Kicking hard or fast","Holding your breath"],
+ breathing:"Breathe naturally.",easier:"Lift your heels only a little, and slow down.",
+ how:"Stand tall and gently lift one heel toward your bottom, then the other. Keep it light and relaxed.",
+ cues:["Stand tall.","Light and easy.","Relaxed shoulders."],
+ demo:{v:"s",speed:480,hold:40,fr:[{x:100,a1:[-10,40],a2:[10,40]},{x:100,l1:[-12,-150],l2:[0,0],a1:[30,100],a2:[-25,20]},{x:100,a1:[-10,40],a2:[10,40]},{x:100,l2:[-12,-150],l1:[0,0],a1:[-25,20],a2:[30,100]}],fin:1,hl:["legs"],arrows:[["M70 96 L70 72"]]}});
+X("hipcircles",{name:"Hip circles",type:"time",sets:2,secs:40,rest:10,unit:"",muscles:["Hips","Lower back","Core"],
+ start:"Stand with feet a little wider than your hips and your hands on your hips.",
+ steps:["Slowly move your hips in a big, smooth circle.","Keep your shoulders and head fairly still.","Do about half the time in one direction.","Switch directions for the second half.","Keep your knees soft."],
+ mistakes:["Circling too fast","Locking your knees","Leaning your whole body instead of your hips"],
+ breathing:"Breathe slowly and naturally.",easier:"Make the circles smaller.",
+ how:"With your hands on your hips, slowly draw big circles with your hips. Switch direction halfway.",
+ cues:["Slow, smooth circles.","Soft knees.","Switch directions halfway."],
+ demo:{v:"f",speed:700,hold:0,fr:[{x:107,tilt:-9,aL:[-35,50],aR:[35,-50],lL:[-8,-8],lR:[8,8]},{x:100,aL:[-35,50],aR:[35,-50],lL:[-8,-8],lR:[8,8]},{x:93,tilt:9,aL:[-35,50],aR:[35,-50],lL:[-8,-8],lR:[8,8]},{x:100,aL:[-35,50],aR:[35,-50],lL:[-8,-8],lR:[8,8]}],fin:2,hl:["core"],arrows:[["M70 60 A30 14 0 1 0 130 60"]]}});
+X("legswing",{name:"Gentle leg swings",type:"reps",sets:2,reps:10,rest:15,unit:"per leg",muscles:["Hip flexors","Hamstrings","Balance muscles"],
+ start:"Stand next to a wall or chair and rest one hand on it for balance.",
+ steps:["Stand tall on one leg.","Swing the other leg gently forward and back like a slow pendulum.","Keep your torso upright and the swing small and relaxed.","Do all the swings, then switch legs."],
+ mistakes:["Swinging too high or hard","Leaning your body","Holding your breath"],
+ breathing:"Breathe naturally.",easier:"Make the swings smaller and hold on with both hands.",
+ how:"Hold a wall for balance and swing one leg gently forward and back. Switch legs after your swings.",
+ cues:["Small and relaxed.","Stand tall.","Hold the wall."],
+ demo:{v:"s",wall:138,wr:1,speed:650,hold:0,fr:[{x:100,a1:[90,90],a2:[90,90],l1:[35,35],l2:[0,0]},{x:100,a1:[90,90],a2:[90,90],l1:[-30,-30],l2:[0,0]}],fin:1,hl:["legs"],arrows:[["M126 104 Q100 120 76 104",1]]}});
+X("sidestep",{name:"Easy side steps",type:"time",sets:2,secs:40,rest:15,unit:"",muscles:["Hips","Legs","Heart and lungs"],
+ start:"Stand tall with feet together and arms relaxed, elbows bent.",
+ steps:["Step one foot out to the side, then bring the other foot to meet it.","Step back the other way.","Swing your arms gently as you move.","Keep every step small and light.","Pick up the pace slowly as you warm up."],
+ mistakes:["Big, heavy steps","Crossing your feet","Holding your breath"],
+ breathing:"Breathe naturally.",easier:"Move slowly with smaller steps.",
+ how:"Step out to the side and bring your feet together, then go the other way. Swing your arms and keep it light.",
+ cues:["Light steps.","Do not cross your feet.","Easy breathing."],
+ demo:{v:"f",speed:480,hold:60,fr:[{x:100,aL:[-25,40],aR:[25,-40]},{x:93,aL:[-35,60],aR:[20,-30],lL:[-18,-18],lR:[6,6]},{x:100,aL:[-25,40],aR:[25,-40]},{x:107,aL:[-20,30],aR:[35,-60],lL:[-6,-6],lR:[18,18]}],fin:1,hl:["legs"],arrows:[["M56 130 L144 130",1]]}});
+X("easywalk",{name:"Easy walking in place",type:"time",sets:1,secs:60,rest:0,unit:"",muscles:["Legs","Heart and lungs"],
+ start:"Stand tall with your arms loose at your sides.",
+ steps:["Walk slowly on the spot with small steps.","Let your arms swing loosely.","Breathe slowly and let your heart rate settle.","Shake out your arms and legs if you like."],
+ mistakes:["Stopping suddenly","Tensing your shoulders","Holding your breath"],
+ breathing:"Breathe slowly: in through your nose, out through your mouth.",easier:"Walk even more slowly, or just stand and breathe.",
+ how:"Walk slowly on the spot, let your arms swing loosely, and breathe slowly as your heart rate settles.",
+ cues:["Slow and loose.","Let your breathing settle.","Shoulders relaxed."],
+ demo:{v:"s",speed:900,hold:0,fr:[{x:100,a1:[-15,10],a2:[15,10]},{x:100,l1:[40,10],a1:[-25,0],a2:[25,40]},{x:100,a1:[-15,10],a2:[15,10]},{x:100,l2:[40,10],a1:[25,40],a2:[-25,0]}],fin:1,hl:["legs"],arrows:[]}});
+X("sumo",{name:"Sumo squats",type:"reps",sets:3,reps:12,rest:45,unit:"",tempo:3.5,muscles:["Inner thighs","Glutes","Quadriceps"],
+ start:"Stand with feet wider than your shoulders and toes turned out, hands together in front of your chest.",
+ steps:["Keep your chest tall and your back straight.","Bend your knees and lower your hips straight down.","Push your knees out in line with your toes.","Lower only as far as is comfortable.","Press through your feet to stand up and squeeze your glutes."],
+ mistakes:["Knees collapsing inward","Leaning forward","Heels lifting","Going too low for comfort"],
+ breathing:"Breathe in as you lower. Breathe out as you stand.",easier:"Use a narrower stance and a smaller movement.",
+ how:"Stand with feet wide and toes out. Lower straight down with knees over your toes, then stand and squeeze your glutes.",
+ cues:["Knees over toes.","Chest tall.","Squeeze at the top."],
+ demo:{v:"f",speed:900,hold:250,fr:[{x:100,aL:[-20,60],aR:[20,-60],lL:[-15,-15],lR:[15,15]},{x:100,aL:[-20,60],aR:[20,-60],lL:[-50,20],lR:[50,-20]}],fin:1,hl:["legs"],arrows:[["M150 40 L150 80",1]]}});
+X("sidelunge",{name:"Side lunges",type:"reps",sets:3,reps:8,rest:45,unit:"per side",muscles:["Inner thighs","Glutes","Quadriceps"],
+ start:"Stand tall with feet together, hands clasped in front of your chest.",
+ steps:["Take a big step out to one side.","Bend the knee of the stepping leg and push your hips back, keeping the other leg straight.","Keep your chest tall and toes pointing forward.","Push off the bent leg to return to the middle.","Alternate sides."],
+ mistakes:["Knee collapsing inward","Leaning forward","Taking a step too wide to control"],
+ breathing:"Breathe in as you step out. Breathe out as you push back.",easier:"Make the step smaller, or do side taps without bending.",
+ how:"Step wide to one side, bend that knee and push your hips back, then push back to the middle. Alternate sides.",
+ cues:["Chest tall.","Toes forward.","Push off the bent leg."],
+ demo:{v:"f",speed:800,hold:150,fr:[{x:100,aL:[-20,60],aR:[20,-60]},{x:90,aL:[-20,60],aR:[20,-60],lL:[-60,0],lR:[42,42]},{x:100,aL:[-20,60],aR:[20,-60]},{x:110,aL:[-20,60],aR:[20,-60],lL:[-42,-42],lR:[60,0]}],fin:1,hl:["legs"],arrows:[["M60 120 L36 120"],["M140 120 L164 120"]]}});
+X("donkey",{name:"Donkey kicks",type:"reps",sets:3,reps:10,rest:40,unit:"per leg",muscles:["Glutes","Hamstrings","Core"],
+ start:"Kneel on all fours with hands under your shoulders and knees under your hips.",
+ steps:["Tighten your stomach to keep your back flat.","Keeping your knee bent, lift one foot toward the ceiling.","Squeeze your glute at the top without arching your back.","Lower with control and repeat.","Switch legs after your reps."],
+ mistakes:["Arching your lower back","Swinging the leg too high","Twisting your hips"],
+ breathing:"Breathe out as you lift. Breathe in as you lower.",easier:"Lift only a small amount.",
+ how:"On hands and knees, lift one bent leg toward the ceiling, squeeze, and lower with control. Switch legs.",
+ cues:["Flat back.","Squeeze, do not swing.","Hips stay square."],
+ demo:{v:"s",mat:1,speed:800,hold:300,fr:[PLK_TAB,Object.assign({},PLK_TAB,{l2:[-120,170],f2:-100})],fin:1,hl:["legs"],arrows:[["M54 64 L54 38"]]}});
+X("mountain",{name:"Slow mountain climbers",type:"reps",sets:3,reps:10,rest:40,unit:"per side",muscles:["Core","Shoulders","Hip flexors"],
+ start:"Get into a high plank with hands under your shoulders. Use your knees if you need.",
+ steps:["Tighten your stomach.","Slowly draw one knee toward your chest.","Return the foot back and switch legs.","Keep your hips level and low.","Move slowly with control. No jumping."],
+ mistakes:["Bouncing quickly","Hips lifting high","Shoulders drifting back","Holding your breath"],
+ breathing:"Breathe out as each knee comes in.",easier:"Do it with your hands on a sofa or wall.",
+ how:"In a high plank, slowly bring one knee toward your chest and switch. Keep your hips level and move with control.",
+ cues:["Slow and controlled.","Hips level.","Tight stomach."],
+ demo:{v:"s",mat:1,speed:650,hold:150,fr:[PLK,Object.assign({},PLK,{l1:[60,-70],l2:[-64,-64]}),PLK,Object.assign({},PLK,{l2:[60,-70],l1:[-64,-64]})],fin:1,hl:["core"],arrows:[["M118 108 L136 100"]]}});
+X("slipduck",{name:"Slip and duck practice",type:"time",sets:3,secs:45,rest:30,unit:"",muscles:["Legs","Core","Balance muscles"],
+ start:"Stand in your boxing stance with hands up in guard.",
+ steps:["Bend your knees and lower your body a little, like ducking under something.","Keep your hands up and your eyes forward.","Rise back up smoothly into your stance.","Add a small weave side to side once you feel steady.","Stay non-contact and relaxed."],
+ mistakes:["Dropping your hands","Bending at the waist only","Dropping too low","Holding your breath"],
+ breathing:"Breathe out as you duck. Breathe in as you rise.",easier:"Make the duck small and slow.",
+ how:"From your stance, bend your knees to duck down a little, keep your hands up, and rise back smoothly.",
+ cues:["Bend your knees.","Hands up.","Rise smoothly."],
+ demo:{v:"s",speed:600,hold:150,fr:[ST,Object.assign({},ST,{t:30,l1:[50,-20],l2:[-35,-25],n:-10}),ST,SLIP],fin:1,hl:["legs"],arrows:[["M142 40 L142 76"]]}});
+X("wallangel",{name:"Wall angels",type:"reps",sets:3,reps:10,rest:30,unit:"",muscles:["Upper back","Shoulders","Posture muscles"],
+ start:"Stand with your back and head against a wall, elbows bent and hands by your shoulders like a goal post.",
+ steps:["Keep your lower back, head and arms gently against the wall.","Slowly slide your arms up into a Y shape.","Slide back down to the goal-post position.","Only go as high as you can keep contact comfortably."],
+ mistakes:["Arching your lower back","Shrugging your shoulders","Forcing your arms up"],
+ breathing:"Breathe in as you slide up. Breathe out as you slide down.",easier:"Slide only a short distance.",
+ how:"Stand with your back on a wall, arms bent like a goal post. Slowly slide your arms up and down the wall.",
+ cues:["Back stays on the wall.","Shoulders down.","Slow slides."],
+ demo:{v:"f",speed:1000,hold:250,fr:[{x:100,aL:[-60,-170],aR:[60,170]},{x:100,aL:[-155,-165],aR:[155,165]}],fin:1,hl:["arms"],arrows:[["M46 52 L46 24"],["M154 52 L154 24"]]}});
+X("swimmer",{name:"Swimmers",type:"reps",sets:2,reps:10,rest:30,unit:"per side",tempo:3,muscles:["Lower back","Glutes","Upper back"],
+ start:"Lie face down on a mat with arms stretched forward and legs straight.",
+ steps:["Gently lift one arm and the opposite leg a small distance.","Lower them and lift the other arm and leg.","Keep your neck long and look at the floor.","Move slowly like a gentle flutter."],
+ mistakes:["Lifting too high","Cranking your neck up","Moving too fast"],
+ breathing:"Breathe steadily; do not hold your breath.",easier:"Lift only the arms, or move even more slowly.",
+ how:"Lie face down. Lift one arm and the opposite leg a little, lower, then switch. Keep your neck long.",
+ cues:["Small lifts.","Long neck.","Slow flutter."],
+ demo:{v:"s",mat:1,speed:650,hold:150,fr:[{x:70,t:90,a1:[90,90],a2:[90,90],l1:[-90,-90],f1:180,f2:180},{x:70,t:88,a1:[105,105],a2:[90,90],l1:[-90,-90],l2:[-100,-100],f1:180,f2:180},{x:70,t:90,a1:[90,90],a2:[90,90],l1:[-90,-90],f1:180,f2:180},{x:70,t:88,a1:[90,90],a2:[105,105],l1:[-100,-100],l2:[-90,-90],f1:180,f2:180}],fin:1,hl:["core"],arrows:[["M118 78 L118 62"],["M34 98 L34 82"]]}});
+X("quadstretch",{name:"Standing quad stretch",type:"time",sets:2,secs:30,rest:10,unit:"per leg",muscles:["Front of thighs","Hip flexors"],
+ start:"Stand tall next to a wall and rest one hand on it.",
+ steps:["Bend one knee and bring your heel toward your bottom.","Hold your ankle gently with your hand.","Keep your knees close together and your chest tall.","Hold the stretch. You should feel it in the front of your thigh.","Switch legs for the second set."],
+ mistakes:["Arching your lower back","Pulling hard on your ankle","Holding your breath"],
+ breathing:"Breathe slowly and deeply.",easier:"Use a strap or towel on your ankle, or hold your shin instead.",
+ how:"Hold a wall, bend one knee and hold your ankle behind you. Keep your chest tall and breathe slowly.",
+ cues:["Knees close together.","Stand tall.","Gentle pull, no pain."],
+ demo:{v:"s",wall:136,wr:1,speed:1100,hold:1200,fr:[{x:100,a1:[0,0],a2:[90,90]},{x:100,a1:[-10,-10],a2:[90,90],l1:[0,-165],l2:[0,0]}],fin:1,hl:["legs"],arrows:[]}});
+X("hamstring",{name:"Standing hamstring stretch",type:"time",sets:2,secs:30,rest:10,unit:"",muscles:["Back of thighs","Lower back"],
+ start:"Stand tall with feet hip-width apart.",
+ steps:["Soften your knees slightly.","Hinge forward from your hips and let your arms hang.","Keep your back long, not rounded.","Stop where you feel a gentle stretch behind your thighs.","Rise slowly, one bone at a time."],
+ mistakes:["Locking your knees","Bouncing","Forcing your hands to the floor"],
+ breathing:"Breathe slowly and let each breath out relax you a little more.",easier:"Rest your hands on a chair or your thighs.",
+ how:"Hinge forward from your hips with soft knees, let your arms hang, and breathe slowly. Come up slowly.",
+ cues:["Soft knees.","Long back.","Come up slowly."],
+ demo:{v:"s",speed:1200,hold:1200,fr:[{x:100,a1:[0,0]},{x:100,t:115,n:30,a1:[5,5],a2:[5,5],l1:[0,0]}],fin:1,hl:["legs"],arrows:[["M70 54 Q60 84 78 100"]]}});
+X("lowlunge",{name:"Low lunge hip stretch",type:"time",sets:2,secs:30,rest:10,unit:"per side",muscles:["Hip flexors","Front of thighs","Glutes"],
+ start:"Kneel on a soft mat with one foot forward in a lunge position.",
+ steps:["Place your hands on your front knee or reach your arms up.","Gently tuck your tailbone and press your hips forward.","Keep your chest tall and your front knee over your ankle.","Hold the stretch comfortably.","Switch sides for the second set."],
+ mistakes:["Arching your lower back","Pushing your front knee past your toes","Leaning forward"],
+ breathing:"Breathe slowly and steadily.",easier:"Pad under your knee, and keep your hands on your front thigh.",
+ how:"Kneel in a lunge, tuck your tailbone, press your hips gently forward, and breathe slowly.",
+ cues:["Chest tall.","Tuck your tailbone.","Gentle stretch only."],
+ demo:{v:"s",mat:1,speed:1200,hold:1200,fr:[{x:100,a1:[0,0]},{x:85,t:0,a1:[170,170],a2:[170,170],l1:[88,2],l2:[0,-90],f2:180}],fin:1,hl:["legs"],arrows:[["M60 82 L74 76"]]}});
+X("kneehug",{name:"Lying knee hug",type:"time",sets:2,secs:30,rest:10,unit:"per leg",muscles:["Lower back","Hips","Glutes"],
+ start:"Lie on your back on a mat with both legs straight.",
+ steps:["Bend one knee and gently hug it toward your chest.","Keep your other leg relaxed on the floor.","Relax your head, neck and shoulders.","Hold gently, breathing slowly.","Switch legs for the second set."],
+ mistakes:["Pulling hard","Lifting your head","Holding your breath"],
+ breathing:"Breathe slowly in and out.",easier:"Hold behind your thigh, and bend the other knee with your foot on the floor.",
+ how:"Lie on your back and hug one knee toward your chest. Relax and breathe slowly, then switch legs.",
+ cues:["Gentle hug.","Relax your shoulders.","Breathe slowly."],
+ demo:{v:"s",mat:1,speed:1200,hold:1200,fr:[{x:110,t:-90,a1:[90,90],a2:[90,90],l1:[90,90],l2:[90,90]},{x:110,t:-90,a1:[135,135],a2:[90,90],l1:[-155,20],l2:[90,90]}],fin:1,hl:["legs"],arrows:[]}});
+X("childpose",{name:"Child's pose",type:"time",sets:1,secs:60,rest:0,unit:"",muscles:["Lower back","Hips","Shoulders"],
+ start:"Kneel on a mat with your knees hip-width apart and your bottom resting toward your heels.",
+ steps:["Walk your hands forward and lower your chest toward the floor.","Rest your forehead on the mat or your hands.","Let your hips sink back toward your heels.","Relax your shoulders and jaw.","Breathe slowly into your back."],
+ mistakes:["Forcing your hips down","Tensing your shoulders","Holding your breath"],
+ breathing:"Breathe slowly and deeply into your back and ribs.",easier:"Place a pillow between your bottom and heels or under your chest.",
+ how:"Kneel, sit your hips back toward your heels, reach your arms forward, and rest. Breathe slowly.",
+ cues:["Let your hips sink.","Relax your jaw.","Slow, deep breaths."],
+ demo:{v:"s",mat:1,speed:1500,hold:1500,fr:[{x:100,a1:[0,0],l1:[0,-90],f1:180,f2:180},{x:77.4,t:100,a1:[92,92],a2:[92,92],l1:[70,-90],f1:180,f2:180}],fin:1,hl:["core"],arrows:[["M100 70 L128 82"]]}});
+X("crossarm",{name:"Cross-body shoulder stretch",type:"time",sets:2,secs:30,rest:10,unit:"per arm",muscles:["Back of shoulders","Upper back"],
+ start:"Stand tall with your shoulders relaxed.",
+ steps:["Bring one arm across your chest at shoulder height.","Use your other hand to hold it gently above the elbow.","Keep your shoulders down, not shrugged.","Hold the stretch. Do not pull hard.","Switch arms for the second set."],
+ mistakes:["Pulling on the elbow joint","Shrugging your shoulders","Twisting your body"],
+ breathing:"Breathe slowly and steadily.",easier:"Hold your arm lower, closer to your stomach.",
+ how:"Bring one arm across your chest, hold it gently with the other hand, and breathe slowly. Then switch.",
+ cues:["Shoulders down.","Gentle hold.","Breathe slowly."],
+ demo:{v:"f",speed:1100,hold:1200,fr:[{x:100,aL:[-8,-8],aR:[8,8]},{x:100,aR:[-80,-80],aL:[10,120]}],fin:1,hl:["arms"],arrows:[]}});
+X("breath",{name:"Slow breathing",type:"time",sets:1,secs:90,rest:0,unit:"",muscles:["Diaphragm","Whole body"],
+ start:"Stand, sit or lie comfortably with your shoulders relaxed.",
+ steps:["Breathe in slowly through your nose for about four counts, letting your belly rise.","Breathe out slowly through your mouth for about six counts.","Let your shoulders, jaw and hands soften.","Continue at a calm, easy pace."],
+ mistakes:["Forcing deep breaths","Lifting your shoulders","Holding your breath"],
+ breathing:"In for four, out for six, slow and calm.",easier:"Just breathe naturally and let your body relax.",
+ how:"Breathe in slowly through your nose for four, then out through your mouth for six. Let your whole body relax.",
+ cues:["In for four.","Out for six.","Let your shoulders drop."],
+ demo:{v:"f",speed:2500,hold:900,fr:[{x:100,aL:[-10,-10],aR:[10,10]},{x:100,aL:[-125,-150],aR:[125,150]}],fin:1,hl:["core"],arrows:[["M100 6 L100 20"]]}});
+
+/* ---------- weekly schedule: ~90 minutes per day, built in sections ---------- */
+function buildDay(name,short,title,icon,blurb,secs){
+  const items=[];
+  secs.forEach(([sn,list])=>list.forEach(it=>{const id=Array.isArray(it)?it[0]:it,ov=Array.isArray(it)?it[1]:{};items.push({id,ov,sec:sn});}));
+  return {name,short,title,icon,blurb,items,ex:items.map(i=>i.id),secNames:secs.map(s=>s[0])};
+}
+const o=(sets,amt,rest)=>({sets,amt,rest});
+const DAYS=[
+ buildDay("Monday","Mon","Legs + Core","🦵","Lower-body strength and a steady core, with a long warm-up and cooldown.",[
+  ["Warm-up",[["easywalk",o(1,90,0)],["march",o(2,45,15)],["heelflick",o(2,40,15)],["hipcircles",o(2,40,10)],["legswing",o(2,10,15)],["mobility",o(2,45,15)]]],
+  ["Main strength",[["squat",o(4,12,60)],["lunge",o(3,10,60)],["sumo",o(3,12,50)],["bridge",o(4,15,45)],["calf",o(3,20,40)],["wallsit",o(3,30,60)]]],
+  ["Additional work",[["sidelunge",o(3,8,50)],["donkey",o(3,10,45)],["bridge",o(2,12,40)]]],
+  ["Core",[["birddog",o(3,8,45)],["deadbug",o(3,8,45)],["highplank",o(3,30,50)],["forearm",o(3,30,50)],["mountain",o(3,10,45)]]],
+  ["Cooldown",[["easywalk",o(1,60,0)],["quadstretch",o(2,30,10)],["hamstring",o(2,30,10)],["lowlunge",o(2,30,10)],["kneehug",o(2,30,10)],["childpose",o(1,60,0)],["breath",o(1,90,0)]]]]),
+ buildDay("Tuesday","Tue","Cardio + Boxing","🥊","Light cardio intervals with recovery, plus longer controlled non-contact boxing.",[
+  ["Warm-up",[["easywalk",o(1,90,0)],["march",o(2,45,15)],["sidestep",o(2,40,15)],["armcircles",o(2,30,10)],["hipcircles",o(2,40,10)],["mobility",o(2,45,15)]]],
+  ["Cardio intervals",[["march",o(4,45,30)],["stepjack",o(4,40,40)],["intervals",o(5,30,40)],["heelflick",o(3,40,30)]]],
+  ["Boxing practice",[["stance",o(2,60,30)],["footwork",o(4,60,40)],["shadow",o(5,90,45)],["punches",o(4,60,40)],["slipduck",o(3,45,35)]]],
+  ["Core",[["plank",o(3,30,45)],["mountain",o(3,10,45)],["deadbug",o(3,8,40)]]],
+  ["Cooldown",[["easywalk",o(1,90,0)],["quadstretch",o(2,30,10)],["hamstring",o(2,30,10)],["crossarm",o(2,30,10)],["childpose",o(1,60,0)],["breath",o(1,90,0)]]]]),
+ buildDay("Wednesday","Wed","Upper Body + Core","💪","Shoulders, arms, back and core with no equipment.",[
+  ["Warm-up",[["easywalk",o(1,90,0)],["armcircles",o(2,40,10)],["march",o(2,45,15)],["wallangel",o(2,10,20)],["mobility",o(2,45,15)]]],
+  ["Upper body",[["wallpushup",o(4,12,50)],["shouldertap",o(4,8,45)],["superman",o(4,10,45)],["swimmer",o(4,10,45)],["wallangel",o(3,12,35)],["armcircles",o(3,30,25)]]],
+  ["Additional work",[["wallpushup",o(3,10,45)],["shouldertap",o(3,10,45)],["superman",o(3,8,35)],["bridge",o(3,15,40)]]],
+  ["Core",[["birddog",o(3,8,45)],["deadbug",o(3,8,45)],["highplank",o(3,30,50)],["forearm",o(3,30,50)],["mountain",o(3,10,45)]]],
+  ["Cooldown",[["easywalk",o(1,60,0)],["crossarm",o(2,30,10)],["quadstretch",o(2,30,10)],["hamstring",o(2,30,10)],["kneehug",o(2,30,10)],["childpose",o(1,60,0)],["breath",o(1,90,0)]]]]),
+ buildDay("Thursday","Thu","Boxing + Mobility","🥋","Technique, footwork and coordination, then a long gentle mobility block.",[
+  ["Warm-up",[["easywalk",o(1,90,0)],["march",o(2,45,15)],["sidestep",o(2,40,15)],["hipcircles",o(2,40,10)],["armcircles",o(2,30,10)]]],
+  ["Boxing technique",[["stance",o(3,60,30)],["guard",o(3,60,30)],["shadow",o(5,75,40)],["combos",o(4,60,40)],["slipduck",o(3,45,35)]]],
+  ["Footwork and coordination",[["footwork2",o(5,60,40)],["footwork",o(3,60,40)],["coordination",o(3,45,30)],["punches",o(3,60,40)]]],
+  ["Mobility",[["mobility",o(3,60,20)],["hipcircles",o(2,40,10)],["legswing",o(2,10,15)],["lowlunge",o(2,40,10)],["hamstring",o(2,40,10)],["posture",o(2,8,20)],["neck",o(2,6,15)],["crossarm",o(2,30,10)]]],
+  ["Cooldown",[["easywalk",o(1,60,0)],["quadstretch",o(2,30,10)],["kneehug",o(2,30,10)],["childpose",o(1,60,0)],["breath",o(1,90,0)]]]]),
+ buildDay("Friday","Fri","Full Body","⚡","A bit of everything: strength, cardio and core to finish the week.",[
+  ["Warm-up",[["easywalk",o(1,90,0)],["march",o(2,45,15)],["heelflick",o(2,40,15)],["hipcircles",o(2,40,10)],["armcircles",o(2,30,10)],["mobility",o(2,45,15)]]],
+  ["Main strength",[["squat",o(4,10,55)],["lunge",o(3,8,55)],["bridge",o(3,15,45)],["wallpushup",o(4,10,50)],["calf",o(3,20,40)]]],
+  ["Cardio and boxing",[["stepjack",o(3,40,40)],["intervals",o(4,30,40)],["shadow",o(4,60,40)],["footwork",o(2,45,40)]]],
+  ["Additional work",[["sumo",o(3,12,45)],["superman",o(3,8,40)]]],
+  ["Core",[["birddog",o(3,8,45)],["deadbug",o(3,8,45)],["plank",o(3,30,50)],["mountain",o(2,10,45)]]],
+  ["Cooldown",[["easywalk",o(1,60,0)],["quadstretch",o(2,30,10)],["hamstring",o(2,30,10)],["crossarm",o(2,30,10)],["kneehug",o(2,30,10)],["childpose",o(1,60,0)],["breath",o(1,90,0)]]]]),
+ buildDay("Saturday","Sat","Face Day","😌","A gentle, restful session: facial relaxation, neck and posture, easy mobility and slow breathing.",[
+  ["Settle in",[["breath",o(1,120,0)],["easywalk",o(1,90,0)],["march",o(2,40,20)],["mobility",o(2,45,15)],["hipcircles",o(2,40,15)]]],
+  ["Face relaxation",[["facerelax",o(3,45,20)],["eyebrow",o(3,10,20)],["jaw",o(3,8,20)],["facemassage",o(3,45,20)]]],
+  ["Neck and posture",[["neck",o(3,6,20)],["posture",o(3,8,25)],["wallangel",o(3,8,30)],["armcircles",o(2,30,15)]]],
+  ["Gentle strength",[["bridge",o(2,10,40)],["deadbug",o(2,6,40)],["birddog",o(2,6,40)],["childpose",o(1,45,0)]]],
+  ["Gentle mobility",[["legswing",o(2,10,15)],["lowlunge",o(2,30,15)],["quadstretch",o(2,30,15)],["hamstring",o(2,30,15)],["crossarm",o(2,30,15)],["kneehug",o(2,30,15)]]],
+  ["Cooldown",[["childpose",o(1,90,0)],["facerelax",o(2,45,15)],["breath",o(1,120,0)]]]]),
+ Object.assign(buildDay("Sunday","Sun","Rest Day","🌙","Rest, recover, and recharge.",[]),{rest:true})
+];
+/* ================= FIGURE ENGINE (stick-figure demonstrations) ================= */
+const G=118, RAD=Math.PI/180, sn=a=>Math.sin(a*RAD), cs=a=>Math.cos(a*RAD);
+const lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+
+function flat(p){
+  if(p.length) return p; // already flat array
+  const a1=p.a1||[0,0],a2=p.a2||a1,l1=p.l1||[0,0],l2=p.l2||l1;
+  const P1=p.p1||[0,0,1],P2=p.p2||[0,0,1];
+  return [p.x??100,p.t||0,a1[0],a1[1],a2[0],a2[1],l1[0],l1[1],l2[0],l2[1],p.n||0,p.f1||0,p.f2??(p.f1||0),p.dy||0,
+          p.p1?1:0,P1[0],P1[1],P1[2],p.p2?1:0,P2[0],P2[1],P2[2]];
+}
+function flatF(p){
+  const aL=p.aL||[0,0],aR=p.aR||[0,0],lL=p.lL||[0,0],lR=p.lR||[0,0];
+  return [p.x??100,p.tilt||0,aL[0],aL[1],aR[0],aR[1],lL[0],lL[1],lR[0],lR[1],p.n||0,p.dy||0];
+}
+function ik(s,tg,L1,L2,b){
+  let dx=tg[0]-s[0],dy=tg[1]-s[1],d=Math.hypot(dx,dy);
+  const maxd=L1+L2-.05; if(d>maxd){dx*=maxd/d;dy*=maxd/d;d=maxd;}
+  const th=Math.atan2(dx,dy)/RAD, al=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))))/RAD;
+  const ea=th-al*b, e=[s[0]+L1*sn(ea),s[1]+L1*cs(ea)];
+  return [e,[s[0]+dx,s[1]+dy]];
+}
+function jointsS(v){
+  const [x,t,a1u,a1l,a2u,a2l,l1t,l1s,l2t,l2s,n,f1,f2,dy,pin1,p1x,p1h,p1b,pin2,p2x,p2h,p2b]=v;
+  const hip=[x,0],sh=[x+32*sn(t),-32*cs(t)],head=[sh[0]+13*sn(t+n),sh[1]-13*cs(t+n)];
+  const arm=(u,l)=>{const e=[sh[0]+18*sn(u),sh[1]+18*cs(u)];return [e,[e[0]+17*sn(l),e[1]+17*cs(l)]];};
+  const leg=(a,b,f)=>{const k=[x+24*sn(a),24*cs(a)],an=[k[0]+23*sn(b),k[1]+23*cs(b)];return [k,an,[an[0]+9*cs(f),an[1]+9*sn(f)]];};
+  const A1=arm(a1u,a1l),A2=arm(a2u,a2l),L1=leg(l1t,l1s,f1),L2=leg(l2t,l2s,f2);
+  const pts=[hip,sh,L1[0],L1[1],L1[2],L2[0],L2[1],L2[2]];
+  if(!(pin1>.5)) pts.push(A1[0],A1[1]); if(!(pin2>.5)) pts.push(A2[0],A2[1]);
+  const maxY=Math.max(...pts.map(p=>p[1])), shift=(G-2.5)-maxY-dy;
+  const mv=p=>[p[0],p[1]+shift];
+  const J={hip:mv(hip),sh:mv(sh),head:mv(head),e1:mv(A1[0]),h1:mv(A1[1]),e2:mv(A2[0]),h2:mv(A2[1]),k1:mv(L1[0]),a1:mv(L1[1]),t1:mv(L1[2]),k2:mv(L2[0]),a2:mv(L2[1]),t2:mv(L2[2])};
+  const base=G-2.5-dy;
+  if(pin1>.5){const r=ik(J.sh,[p1x,base-p1h],18,17,p1b);J.e1=r[0];J.h1=r[1];}
+  if(pin2>.5){const r=ik(J.sh,[p2x,base-p2h],18,17,p2b);J.e2=r[0];J.h2=r[1];}
+  return J;
+}
+function jointsF(v){
+  const [x,tilt,aLu,aLl,aRu,aRl,lLt,lLs,lRt,lRs,n,dy]=v;
+  const hL=[x-7,0],hR=[x+7,0],hc=[x,0],c=[x+32*sn(tilt),-32*cs(tilt)];
+  const shL=[c[0]-13*cs(tilt),c[1]-13*sn(tilt)],shR=[c[0]+13*cs(tilt),c[1]+13*sn(tilt)];
+  const head=[c[0]+15*sn(tilt+n),c[1]-15*cs(tilt+n)];
+  const arm=(s,u,l)=>{const e=[s[0]+18*sn(u),s[1]+18*cs(u)];return [e,[e[0]+17*sn(l),e[1]+17*cs(l)]];};
+  const leg=(h,a,b,d)=>{const k=[h[0]+24*sn(a),h[1]+24*cs(a)],an=[k[0]+23*sn(b),k[1]+23*cs(b)];return [k,an,[an[0]+d*6,an[1]]];};
+  const AL=arm(shL,aLu,aLl),AR=arm(shR,aRu,aRl),LL=leg(hL,lLt,lLs,-1),LR=leg(hR,lRt,lRs,1);
+  const all=[hL,hR,hc,c,shL,shR,AL[0],AL[1],AR[0],AR[1],LL[0],LL[1],LL[2],LR[0],LR[1],LR[2]];
+  const shift=(G-2.5)-Math.max(...all.map(p=>p[1]))-dy, mv=p=>[p[0],p[1]+shift];
+  return {hL:mv(hL),hR:mv(hR),hc:mv(hc),c:mv(c),shL:mv(shL),shR:mv(shR),head:mv(head),eL:mv(AL[0]),dL:mv(AL[1]),eR:mv(AR[0]),dR:mv(AR[1]),kL:mv(LL[0]),aL:mv(LL[1]),tL:mv(LL[2]),kR:mv(LR[0]),aR:mv(LR[1]),tR:mv(LR[2])};
+}
+const f1=n=>Math.round(n*10)/10;
+const seg=(pts,w,col,op)=>`<polyline class="fk" points="${pts.map(p=>f1(p[0])+","+f1(p[1])).join(" ")}" stroke="${col}" stroke-width="${w}"${op?` opacity="${op}"`:""}/>`;
+function colFor(hl,grp,far){ const on=hl&&(hl.includes(grp)); return on?"var(--ac)":(far?"var(--far)":"var(--body)"); }
+function bodySide(d,v){
+  const J=jointsS(v),hl=d.hl||[];
+  const cl=colFor(hl,"legs"),cf=colFor(hl,"legs",1),ca=colFor(hl,"arms"),caf=colFor(hl,"arms",1),cc=colFor(hl,"core");
+  let s="";
+  s+=seg([J.hip,J.k2,J.a2,J.t2],5.5,cf,hl.includes("legs")?.65:1);
+  s+=seg([J.sh,J.e2,J.h2],5,caf,hl.includes("arms")?.65:1);
+  s+=seg([J.hip,J.sh],7.5,cc);
+  s+=`<circle cx="${f1(J.head[0])}" cy="${f1(J.head[1])}" r="7.5" fill="var(--body)"/>`;
+  s+=seg([J.hip,J.k1,J.a1,J.t1],5.5,cl);
+  s+=seg([J.sh,J.e1,J.h1],5,ca);
+  return s;
+}
+function bodyFront(d,v){
+  const J=jointsF(v),hl=d.hl||[],cl=colFor(hl,"legs"),ca=colFor(hl,"arms"),cc=colFor(hl,"core");
+  let s=seg([J.hL,J.kL,J.aL,J.tL],5.5,cl)+seg([J.hR,J.kR,J.aR,J.tR],5.5,cl);
+  s+=seg([J.hL,J.hR],6,cc)+seg([J.hc,J.c],7.5,cc)+seg([J.shL,J.shR],6.5,cc);
+  s+=seg([J.shL,J.eL,J.dL],5,ca)+seg([J.shR,J.eR,J.dR],5,ca);
+  s+=`<circle cx="${f1(J.head[0])}" cy="${f1(J.head[1])}" r="8.5" fill="var(--body)"/>`;
+  s+=`<circle cx="${f1(J.head[0]-3)}" cy="${f1(J.head[1]-1)}" r="1.2" fill="var(--bg)"/><circle cx="${f1(J.head[0]+3)}" cy="${f1(J.head[1]-1)}" r="1.2" fill="var(--bg)"/>`;
+  return s;
+}
+function bbox(d,v){
+  const pts=[];const J=d.v==="f"?jointsF(v):jointsS(v);
+  for(const k in J) pts.push(J[k]);
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  return [Math.min(...xs)-10,Math.min(...ys)-10,Math.max(...xs)+10,Math.max(...ys)+10];
+}
+function envSVG(d){
+  let s=`<line x1="8" y1="${G}" x2="192" y2="${G}" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round"/>`;
+  if(d.mat) s+=`<rect x="14" y="${G-1}" width="172" height="6" rx="3" fill="var(--ac2)" opacity=".35"/>`;
+  if(d.wall!=null){const x=d.wr?d.wall:d.wall-8;s+=`<rect x="${x}" y="10" width="8" height="${G-10}" rx="2" fill="var(--line)"/><text x="${d.wr?x+13:x-5}" y="24" font-size="7" fill="var(--mu)" text-anchor="${d.wr?'start':'end'}" opacity=".0">wall</text>`;}
+  return s;
+}
+function overlaySVG(d){
+  let s="";
+  (d.guides||[]).forEach(g=>{s+=`<line class="guide" x1="${g[0]}" y1="${g[1]}" x2="${g[2]}" y2="${g[3]}"/>`;});
+  (d.arrows||[]).forEach(a=>{s+=`<path class="arr" d="${a[0]}" marker-end="url(#ah)"${a[1]?' marker-start="url(#as)"':''}/>`;});
+  return s;
+}
+const DEFS=`<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="var(--warn)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="as" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M9 1L2 5L9 9" fill="none" stroke="var(--warn)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
+const fl=(d,p)=>d.v==="f"?flatF(p):flat(p);
+const drawBody=(d,v)=>d.v==="f"?bodyFront(d,v):bodySide(d,v);
+
+/* ---------- face / neck demos (CSS animated) ---------- */
+function faceSVG(kind,anim){
+  const an=(css)=>anim?`style="${css}"`:"";
+  const FB="transform-box:fill-box;transform-origin:center;";
+  const eye=(cx,closed)=> closed
+    ? `<path class="ft" d="M${cx-8} 58 Q${cx} 65 ${cx+8} 58"/>`
+    : `<ellipse cx="${cx}" cy="58" rx="7" ry="4.6" fill="#fff" stroke="var(--body)" stroke-width="2" ${an(FB+(kind==="brow"?"animation:eyeWide 3.6s ease-in-out infinite;":""))}/><circle cx="${cx}" cy="58" r="2.2" fill="#223"/>`;
+  const brow=(d,dx)=>`<path class="ft" d="${d}" ${an(kind==="brow"?"animation:browUp 3.6s ease-in-out infinite;":"")}/>`;
+  const head=(inner)=>`<svg class="stage face" viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Face demonstration">`;
+  let s=`<svg class="stage face" viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">`;
+  if(kind==="neck"){
+    s+=`<path class="ft" d="M52 140 Q52 112 100 108 Q148 112 148 140"/><rect x="91" y="86" width="18" height="24" rx="6" fill="var(--card2)" stroke="var(--body)" stroke-width="2.5"/>`;
+    s+=`<g ${an("transform-origin:100px 100px;animation:tiltN 12s ease-in-out infinite;")}><ellipse class="skin" cx="100" cy="56" rx="30" ry="36"/><g ${an("animation:turnN 12s ease-in-out infinite;")}><circle cx="89" cy="52" r="2.6" fill="var(--body)"/><circle cx="111" cy="52" r="2.6" fill="var(--body)"/><path class="ft" d="M100 56 L97 66 Q100 68 103 66"/><path class="ft" d="M90 76 Q100 82 110 76"/></g></g>`;
+    s+=`<path class="arr" d="M60 40 Q50 60 62 80" marker-end="url(#ah)"/><path class="arr" d="M140 40 Q150 60 138 80" marker-end="url(#ah)"/>`;
+    return s+DEFS+`</svg>`;
+  }
+  if(kind==="relax") s+=`<circle cx="100" cy="68" r="66" fill="var(--ac)" ${an("transform-origin:100px 68px;animation:breathe 5s ease-in-out infinite;")}/>`;
+  s+=`<path class="ft" d="M60 140 Q62 120 100 118 Q138 120 140 140"/>`;
+  if(kind==="jaw"){
+    s+=`<path class="skin" d="M57 92 L57 62 C57 22 143 22 143 62 L143 92"/>`;
+    s+=`<ellipse cx="100" cy="101" rx="16" ry="9" fill="#2a1520" ${an(FB+"animation:mouthO 4s ease-in-out infinite;")}/>`;
+    s+=`<g ${an("animation:jawDrop 4s ease-in-out infinite;")}><path class="skin" d="M57 92 Q60 126 100 126 Q140 126 143 92 Z"/><path class="ft" d="M88 98 Q100 104 112 98"/></g>`;
+    s+=eye(85,false)+eye(115,false);
+    s+=`<path class="ft" d="M74 46 Q85 40 96 46"/><path class="ft" d="M104 46 Q115 40 126 46"/><path class="ft" d="M100 62 L97 76 Q100 79 104 76"/>`;
+    s+=`<path class="arr" d="M168 96 L168 118" marker-end="url(#ah)"/>`;
+    return s+DEFS+`</svg>`;
+  }
+  s+=`<ellipse class="skin" cx="100" cy="68" rx="43" ry="52"/><ellipse class="skin" cx="56" cy="70" rx="5" ry="9"/><ellipse class="skin" cx="144" cy="70" rx="5" ry="9"/>`;
+  if(kind==="relax"||kind==="massage"){
+    if(kind==="relax"){
+      const lid=(cx)=>`<ellipse cx="${cx}" cy="58" rx="8" ry="5.4" fill="var(--card2)" stroke="var(--body)" stroke-width="2" ${an("transform-box:fill-box;transform-origin:50% 0;animation:lidClose 6s ease-in-out infinite;")}/>`;
+      s+=eye(85,false)+eye(115,false)+lid(85)+lid(115);
+      if(!anim) s=s.replace(/<ellipse cx="(85|115)" cy="58" rx="8"[^>]*\/>/g,"");
+    } else s+=eye(85,true)+eye(115,true);
+  } else s+=eye(85,false)+eye(115,false);
+  const bd=kind==="brow"?"":"";
+  s+=brow("M74 46 Q85 40 96 46")+brow("M104 46 Q115 40 126 46");
+  if(kind==="brow") s+=`<g ${an("animation:linesIn 3.6s ease-in-out infinite;")} ${anim?"":'opacity=".5"'}><path class="ft" d="M78 30 Q100 24 122 30" stroke-width="2"/><path class="ft" d="M82 22 Q100 17 118 22" stroke-width="2"/></g><path class="arr" d="M160 52 L160 28" marker-end="url(#ah)"/>`;
+  s+=`<path class="ft" d="M100 62 L97 76 Q100 79 104 76"/>`;
+  s+=`<path class="ft" d="${kind==="relax"||kind==="massage"?"M88 96 Q100 102 112 96":"M89 96 Q100 101 111 96"}"/>`;
+  if(kind==="massage"){
+    s+=`<circle cx="72" cy="88" r="8" fill="none" stroke="var(--ac)" stroke-dasharray="3 3" stroke-width="1.5"/><circle cx="128" cy="88" r="8" fill="none" stroke="var(--ac)" stroke-dasharray="3 3" stroke-width="1.5"/>`;
+    s+=`<g transform="translate(72 88)"><circle r="5.5" class="hand" ${an("animation:mCircL 3s linear infinite;")}/></g><g transform="translate(128 88)"><circle r="5.5" class="hand" ${an("animation:mCircR 3s linear infinite;")}/></g>`;
+  }
+  return s+DEFS+`</svg>`;
+}
+
+/* ---------- stage builders ---------- */
+function stageHTML(d,v,withOverlay,extraCls){
+  if(d.v==="face") return faceSVG(d.kind,true);
+  return `<svg class="stage" viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">${DEFS}${envSVG(d)}<g class="fig">${v?drawBody(d,v):""}</g>${withOverlay?overlaySVG(d):""}</svg>`;
+}
+function stripFrames(ex){
+  const d=ex.demo; if(d.v==="face") return null;
+  const a=fl(d,d.st||d.fr[0]), b=fl(d,d.fr[d.fin??1]);
+  const m=d.mid?fl(d,d.mid):a.map((x,i)=>lerp(x,b[i],.5));
+  return [a,m,b];
+}
+function thumbSVG(id){
+  const ex=EX[id],d=ex.demo;
+  if(d.v==="face") return faceSVG(d.kind,false).replace('viewBox="0 0 200 140"','viewBox="34 6 132 132"');
+  const v=fl(d,d.fr[d.fin??1]),b=bbox(d,v);
+  const w=b[2]-b[0],h=b[3]-b[1],S=Math.max(w,h,50),cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
+  return `<svg viewBox="${f1(cx-S/2)} ${f1(cy-S/2)} ${f1(S)} ${f1(S)}" xmlns="http://www.w3.org/2000/svg">${envSVG(d).replace(/<text.*?<\/text>/g,"")}${drawBody(d,v)}</svg>`;
+}
+/* ---------- animator ---------- */
+const Demo={
+  mount(el,id,opts){
+    opts=opts||{};const ex=EX[id],d=ex.demo;
+    el.innerHTML=stageHTML(d,d.v==="face"?null:fl(d,d.fr[0]),true);
+    if(d.v==="face") return;
+    const g=el.querySelector(".fig"),fr=d.fr.map(p=>fl(d,p)),n=fr.length;
+    const holds=d.fr.map(p=>p.hold!=null?p.hold:(d.hold!=null?d.hold:350)),mv=d.speed||900;
+    let i=0,phase="hold",t0=null,cur=fr[0];
+    const step=ts=>{
+      if(!el.isConnected) return;
+      if(t0==null)t0=ts;
+      const el_=ts-t0;
+      if(phase==="hold"){ if(el_>=holds[i]){phase="move";t0=ts;} }
+      else{
+        const k=Math.min(1,el_/mv),a=fr[i],b=fr[(i+1)%n];
+        cur=a.map((x,j)=>lerp(x,b[j],ease(k)));
+        g.innerHTML=drawBody(d,cur);
+        if(k>=1){i=(i+1)%n;phase="hold";t0=ts;}
+      }
+      requestAnimationFrame(step);
+    };
+    g.innerHTML=drawBody(d,fr[0]);
+    requestAnimationFrame(step);
+  },
+  strip(ex){
+    const d=ex.demo;
+    const labels=["Start","Middle","Finish"];
+    if(d.v==="face") return "";
+    const f=stripFrames(ex);
+    return `<div class="strip">${f.map((v,i)=>`<div>${stageHTML(d,v,i===1)}<small>${labels[i]}</small></div>`).join("")}</div>`;
+  }
+};
+/* ================= STORE ================= */
+const KEY="fitweek.v1";
+const DEF=()=>({theme:"dark",sfx:true,voice:{on:true,muted:false,vol:1,rate:.95,uri:"",motiv:true,instr:true},timers:{prep:12,autoTimed:true,wake:true},energy:{date:"",level:"normal"},ex:{},history:[],daily:{}});
+let store=DEF(),persist=true;
+function adopt(o){const d=DEF();store=Object.assign(d,o);store.voice=Object.assign(d.voice,o.voice||{});store.timers=Object.assign(d.timers,o.timers||{});store.energy=Object.assign(d.energy,o.energy||{});}
+function load(){try{const r=localStorage.getItem(KEY);if(r)adopt(JSON.parse(r));}catch(e){persist=false;}}
+function save(){store.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){persist=false;}if(typeof Sync!=="undefined")Sync.push();}
+/* cloud copy (only when the page runs inside Claude with the db capability) */
+const Sync={doc:null,ready:false,t:null,
+  async init(){
+    try{
+      if(!(window.claude&&window.claude.use))return;
+      const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+      if(!db||!user)return;
+      const id=await user.id();if(!id)return;
+      this.doc=db.doc("data/users/"+id+"/state");
+      const snap=await this.doc.get();
+      if(snap.metadata&&snap.metadata.fromCache&&!snap.exists)return;
+      if(snap.exists){
+        const r=snap.data();let remote=null;try{remote=JSON.parse(r.json);}catch(e){}
+        if(remote&&(remote.upd||0)>(store.upd||0)&&!(Player.s&&Player.s.phase!=="done")){
+          adopt(remote);try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}
+          applyTheme();if(!Layer.stack.length)App.render(true);
+        }
+      }
+      this.ready=true;this.push(true);
+    }catch(e){}
+  },
+  push(now){
+    if(!this.ready||!this.doc)return;
+    clearTimeout(this.t);
+    this.t=setTimeout(()=>{try{this.doc.set({json:JSON.stringify(store),upd:store.upd||Date.now()}).catch(()=>{});}catch(e){}},now?200:1500);
+  }
+};
+const pad=n=>String(n).padStart(2,"0");
+const dateKey=d=>{d=d||new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());};
+const dayIdx=d=>((d||new Date()).getDay()+6)%7;
+const mondayOf=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-dayIdx(x));return x;};
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+pad(s%60);};
+const humanDur=s=>{s=Math.round(s);const m=Math.floor(s/60),r=s%60;return m?`${m} minute${m>1?"s":""}${r?` ${r} second${r>1?"s":""}`:""}`:`${r} second${r!==1?"s":""}`;};
+const $=id=>document.getElementById(id);
+function applyTheme(){document.documentElement.dataset.theme=store.theme;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=store.theme==="dark"?"#0b0f17":"#f2f5fa";}
+
+/* ---- plans ---- */
+const energyLevel=()=>store.energy.date===dateKey()?store.energy.level:"normal";
+function cfgOf(id,ov){const e=EX[id],o=store.ex[id]||{},v=ov||{};return{sets:o.sets??v.sets??e.sets,amt:o.amt??v.amt??(e.type==="time"?e.secs:e.reps),rest:o.rest??v.rest??e.rest};}
+function planOf(id,ov){
+  const e=EX[id],c=cfgOf(id,ov),lv=energyLevel();let{sets,amt,rest}=c;
+  if(lv==="low"){sets=Math.max(1,Math.round(sets*.67));amt=e.type==="time"?Math.max(10,Math.round(amt*.75/5)*5):Math.max(3,Math.round(amt*.75));rest=Math.round(rest*1.5/5)*5;}
+  else if(lv==="good"){amt=e.type==="time"?Math.round(amt*1.15/5)*5:Math.round(amt*1.15);rest=Math.max(rest?10:0,Math.round(rest*.9/5)*5);}
+  return{id,type:e.type,sets,amt,rest,unit:e.unit};
+}
+const planAt=(di,i)=>{const it=DAYS[di].items[i];return Object.assign(planOf(it.id,it.ov),{sec:it.sec});};
+const prepEst=()=>store.timers.prep+((Coach.supported&&store.voice.on&&!store.voice.muted&&store.voice.instr)?16:0);
+function workSecs(p){return p.type==="time"?p.amt:p.amt*(EX[p.id].tempo||3)*(p.unit?2:1);}
+function estSecs(p){return p.sets*workSecs(p)+(p.sets-1)*p.rest+prepEst();}
+const fmtMin=s=>{const m=Math.round(s/60);return m<1?"<1 min":m+" min";};
+const amtLabel=p=>p.type==="time"?`${p.amt} sec`:`${p.amt} reps${p.unit?" "+p.unit:""}`;
+const planText=p=>`${p.sets} ${p.sets>1?"sets":"set"} · ${amtLabel(p)}${p.rest?` · ${p.rest}s rest`:""} · ~${fmtMin(estSecs(p))}`;
+function dayPlans(di){return DAYS[di].items.map((_,i)=>planAt(di,i));}
+function estMinutes(di){return Math.max(5,Math.round(dayPlans(di).reduce((a,p)=>a+estSecs(p),0)/60));}
+function secMinutes(di){const out={};dayPlans(di).forEach(p=>{out[p.sec]=(out[p.sec]||0)+estSecs(p);});return out;}
+
+/* ================= SOUND EFFECTS ================= */
+const Sfx={ctx:null,
+  beep(f,d,v){if(!store.sfx)return;try{const c=this.ctx||(this.ctx=new(window.AudioContext||window.webkitAudioContext)());if(c.state==="suspended")c.resume();const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(v||.14,c.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d+.03);}catch(e){}},
+  tick(){this.beep(660,.1);},go(){this.beep(990,.28);},done(){this.beep(660,.14);setTimeout(()=>this.beep(880,.22),150);},
+  fin(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>this.beep(f,.3),i*160));}
+};
+
+/* ================= VOICE COACH ================= */
+const Coach={
+  q:[],speaking:false,gen:0,block:false,voices:[],
+  supported:typeof window!=="undefined"&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window,
+  init(){if(!this.supported)return;const l=()=>{try{this.voices=speechSynthesis.getVoices()||[];}catch(e){}};l();try{speechSynthesis.addEventListener("voiceschanged",()=>{l();if(typeof App!=="undefined"&&App.view==="settings")App.renderQuiet();});}catch(e){}},
+  enabled(){const v=store.voice;return this.supported&&v.on&&!v.muted;},
+  busy(){return this.enabled()&&(this.speaking||this.q.length>0||this.block);},
+  say(text,o){
+    if(!this.enabled())return;o=o||{};
+    if(o.interrupt)this.cancel();
+    (Array.isArray(text)?text:[text]).forEach(t=>{if(!t)return;String(t).split(/(?<=[.!?])\s+/).forEach(p=>{p=p.trim();if(p)this.q.push(p);});});
+    this.pump();
+  },
+  pump(){
+    if(this.speaking||this.block||!this.q.length||!this.enabled())return;
+    const t=this.q.shift(),v=store.voice,u=new SpeechSynthesisUtterance(t),g=this.gen;
+    u.rate=v.rate;u.volume=v.vol;u.pitch=1;
+    const vo=this.voices.find(x=>x.voiceURI===v.uri);
+    if(vo){u.voice=vo;u.lang=vo.lang;}else u.lang=navigator.language||"en-US";
+    this.speaking=true;let done=false,wd;
+    const fin=()=>{if(done)return;done=true;clearTimeout(wd);if(g!==this.gen)return;this.speaking=false;setTimeout(()=>this.pump(),90);};
+    u.onend=fin;u.onerror=fin;
+    wd=setTimeout(()=>{if(done||g!==this.gen)return;try{speechSynthesis.cancel();}catch(e){}fin();},(t.length/9)*1000/Math.max(.5,v.rate)+3500);
+    try{speechSynthesis.speak(u);}catch(e){fin();}
+  },
+  cancel(){
+    this.gen++;this.q=[];this.speaking=false;
+    if(!this.supported)return;
+    try{speechSynthesis.cancel();}catch(e){}
+    this.block=true;clearTimeout(this._bt);this._bt=setTimeout(()=>{this.block=false;this.pump();},140);
+  }
+};
+
+/* ================= LAYERS & MODALS ================= */
+const Modal={open:false,fns:[],
+  show(o){
+    this.fns=o.actions||[];
+    $("modal").innerHTML=`<div class="sheet"><h2>${o.title||""}</h2><div class="mt sm" style="line-height:1.55">${o.body||""}</div><div class="col g8 mt2" style="gap:10px">${this.fns.map((a,i)=>`<button class="btn ${a.cls||"ghost"} big" style="font-size:16px;padding:14px" onclick="Modal.act(${i})">${a.label}</button>`).join("")}</div></div>`;
+    $("modal").classList.add("open");this.open=true;
+  },
+  act(i){const f=this.fns[i];this.close();if(f&&f.fn)f.fn();},
+  close(){$("modal").classList.remove("open");$("modal").innerHTML="";this.open=false;}
+};
+const Layer={stack:[],pushed:0,skip:0,
+  push(fn,meta){this.stack.push({fn,meta:meta||{}});this.show();try{history.pushState({l:1},"");this.pushed++;}catch(e){}},
+  show(){const t=this.stack[this.stack.length-1],el=$("layer");
+    if(!t){el.classList.remove("open");el.innerHTML="";return;}
+    el.classList.add("open");t.fn(el);},
+  replace(fn,meta){this.stack[this.stack.length-1]={fn,meta:meta||{}};$("layer").scrollTop=0;this.show();},
+  pop(){if(!this.stack.length)return;this.stack.pop();this.show();if(this.pushed>0){this.pushed--;this.skip++;try{history.back();}catch(e){this.skip--;}}},
+  closeAll(){while(this.stack.length)this.pop();},
+  onPop(){
+    if(this.skip>0){this.skip--;return;}
+    if(this.pushed>0)this.pushed--;
+    const t=this.stack[this.stack.length-1];
+    if(Modal.open){Modal.close();this.repush();return;}
+    if(!t)return;
+    if(t.meta.player){Player.askExit();this.repush();return;}
+    this.stack.pop();this.show();
+  },
+  repush(){try{history.pushState({l:1},"");this.pushed++;}catch(e){}}
+};
+window.addEventListener("popstate",()=>Layer.onPop());
+let toastT;function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",2400);}
+
+/* ================= PLAYER ================= */
+const SAFE="If you feel pain, dizziness, or unwell, stop and rest.";
+const MOTIV=["Nice and steady. You are doing well.","Great form. Keep it calm.","You are doing really well.","Good work. Stay relaxed.","Smooth and controlled. Nice.","Well done. Keep listening to your body."];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const Player={
+  s:null,iv:null,wake:null,
+  start(di){
+    const items=dayPlans(di).map(pl=>Object.assign(pl,{done:0})),dk=dateKey();
+    const d=store.daily[dk];let resume=false;
+    if(d&&d.day===di&&d.done){
+      const all=items.every((it,i)=>(d.done[i]||0)>=it.sets),any=Object.values(d.done).some(n=>n>0);
+      if(any&&!all){resume=true;items.forEach((it,i)=>it.done=Math.min(it.sets,d.done[i]||0));}
+    }
+    if(!resume){store.daily[dk]={day:di,done:{}};save();}
+    let ex=items.findIndex(it=>it.done<it.sets);if(ex<0)ex=0;
+    this.s={day:di,items,ex,set:0,phase:"prep",paused:false,rem:0,total:1,running:false,timeUp:false,elapsed:0,last:performance.now(),flags:{},setsAll:0,resume,w:0,wait:0,demoFor:null,_wasPaused:false,seen:{},isBreak:false};
+    Coach.cancel();
+    Layer.push(el=>this.mountUI(el),{player:true});
+    try{if(store.timers.wake&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>{this.wake=l;}).catch(()=>{});}catch(e){}
+    this.s.last=performance.now();
+    this.beginExercise(true);
+    clearInterval(this.iv);this.iv=setInterval(()=>this.tick(),200);
+  },
+  cur(){return this.s.items[this.s.ex];},
+  intro(first){
+    const s=this.s,it=this.cur(),e=EX[it.id],v=store.voice,prev=s.items[s.ex-1];
+    const target=it.type==="time"?`${it.sets} ${it.sets>1?"sets":"set"} of ${it.amt} seconds`:`${it.sets} ${it.sets>1?"sets":"set"} of ${it.amt} reps ${it.unit||""}`;
+    const seen=!!s.seen[it.id];s.seen[it.id]=1;
+    const parts=[];
+    if(first&&!s.resume)parts.push("Welcome. This session has plenty of rest built in. Move at your own pace, take breaks whenever you like, and "+SAFE.charAt(0).toLowerCase()+SAFE.slice(1));
+    else if(first)parts.push("Welcome back. Let's continue.");
+    if(first||!prev||prev.sec!==it.sec){
+      const sn=it.sec;
+      parts.push(first?`We will start with ${sn}.`:(/cooldown/i.test(sn)?"Great work. Now it is time to cool down and recover.":`Next part: ${sn}.`));
+    }
+    parts.push((first?"First up: ":"Next: ")+e.name+".");
+    parts.push(target+".");
+    if(v.instr&&!seen){parts.push("Starting position. "+e.start);parts.push(e.how);parts.push(e.breathing);if(e.note)parts.push(e.note);}
+    parts.push("Get into position when you are ready.");
+    return parts;
+  },
+  fullText(it){const e=EX[it.id];return [e.name+".","Starting position. "+e.start,e.how,e.breathing].concat(e.cues.slice(0,2));},
+  beginExercise(first){
+    const s=this.s,it=this.cur();
+    s.set=it.done;s.phase="prep";s.rem=s.total=Math.max(3,store.timers.prep)*1000;s.running=false;s.timeUp=false;s.flags={};s.wait=0;
+    this.mountExerciseUI();this.setCtl();this.ui();
+    Coach.say(this.intro(first),{interrupt:true});
+  },
+  beginWork(){
+    const s=this.s,it=this.cur(),e=EX[it.id];
+    s.phase="work";s.flags={};s.timeUp=false;s.w=0;s.isBreak=false;
+    if(it.type==="time"){s.total=s.rem=it.amt*1000;s.running=!!store.timers.autoTimed;}
+    else{s.total=s.rem=1;s.running=false;}
+    Sfx.go();
+    const sp=`Set ${s.set+1} of ${it.sets}.`;
+    if(it.type==="time")Coach.say(s.running?[sp,"Begin."]:[sp,"Press start when you are ready."],{interrupt:true});
+    else Coach.say([sp,`${it.amt} reps ${it.unit||""}.`,"Go at your own pace."],{interrupt:true});
+    this.setCtl();this.ui();
+  },
+  completeSet(){
+    const s=this.s,it=this.cur();if(s.phase!=="work"||s.paused)return;
+    s.isBreak=false;it.done=Math.max(it.done,s.set+1);s.setsAll++;
+    const d=store.daily[dateKey()];if(d){d.done[s.ex]=it.done;save();}
+    s.running=false;s.timeUp=false;Sfx.done();
+    if(s.set+1<it.sets){
+      s.set++;s.phase="rest";s.rem=s.total=it.rest*1000;s.flags={};
+      const sp=["Set complete.",`Rest for ${it.rest} seconds.`];
+      if(s.setsAll%3===0)sp.push("Listen to your body. Take extra rest if you need it.");
+      Coach.say(sp,{interrupt:true});this.setCtl();this.ui();
+    }else{
+      Coach.say("Exercise complete. Well done.",{interrupt:true});
+      this.nextExercise();
+    }
+  },
+  nextExercise(){
+    const s=this.s;s.ex++;
+    if(s.ex>=s.items.length){this.end(true);return;}
+    this.beginExercise(false);
+  },
+  tick(){
+    const s=this.s;if(!s||s.phase==="done")return;
+    const now=performance.now(),dt=Math.min(now-s.last,3000);s.last=now;
+    if(s.paused){return;}
+    s.elapsed+=dt;
+    const it=this.cur();
+    if(s.phase==="prep"){
+      if(Coach.busy()&&s.wait<30000){s.wait+=dt;}
+      else{
+        s.rem-=dt;const r=Math.ceil(s.rem/1000);
+        if(r<=3&&r>=1&&s.flags["p"+r]!==1){s.flags["p"+r]=1;Sfx.tick();}
+        if(s.rem<=0)this.beginWork();
+      }
+    }else if(s.phase==="rest"){
+      s.rem-=dt;const r=Math.ceil(s.rem/1000);
+      if(r===5&&s.total>=9000&&!s.flags.a5){s.flags.a5=1;Coach.say(`Almost ready. Next, set ${s.set+1} of ${it.sets}.`);}
+      if(r<=3&&r>=1&&s.flags["r"+r]!==1){s.flags["r"+r]=1;Sfx.tick();}
+      if(s.rem<=0)this.beginWork();
+    }else if(s.phase==="work"){
+      s.w+=dt;
+      if(it.type==="time"){
+        if(s.timeUp){if(s.elapsed>=s.flashUntil)this.completeSet();}
+        else if(s.running){
+          s.rem-=dt;const r=Math.ceil(s.rem/1000),f=1-s.rem/s.total,e=EX[it.id];
+          if(r<=3&&r>=1&&s.flags["c"+r]!==1){s.flags["c"+r]=1;Sfx.tick();if(it.amt>=15)Coach.say(["Three","Two","One"][3-r],{interrupt:true});}
+          if(!s.flags.cue&&f>=.25&&r>4){s.flags.cue=1;if(!Coach.busy())Coach.say(e.cues[s.set%e.cues.length]);}
+          if(!s.flags.half&&f>=.5&&it.amt>=30&&r>6){s.flags.half=1;Coach.say("Halfway there.");}
+          if(!s.flags.br&&f>=.65&&r>5){s.flags.br=1;if(!Coach.busy())Coach.say("Remember to breathe naturally.");}
+          if(!s.flags.mo&&f>=.8&&r>5){s.flags.mo=1;if(store.voice.motiv&&Math.random()<.6&&!Coach.busy())Coach.say(pick(MOTIV));}
+          if(s.rem<=0){s.rem=0;s.running=false;s.timeUp=true;s.flashUntil=s.elapsed+1500;Sfx.done();Coach.say("Time. Set complete.",{interrupt:true});this.setCtl();}
+        }
+      }else{
+        const e=EX[it.id];
+        if(!s.flags.cue&&s.w>7000){s.flags.cue=1;if(!Coach.busy())Coach.say(e.cues[s.set%e.cues.length]);}
+        if(!s.flags.br&&s.w>16000){s.flags.br=1;if(!Coach.busy())Coach.say("Remember to breathe naturally.");}
+        if(!s.flags.mo&&s.w>26000){s.flags.mo=1;if(store.voice.motiv&&Math.random()<.6&&!Coach.busy())Coach.say(pick(MOTIV));}
+      }
+    }
+    this.ui();
+  },
+  /* ----- controls ----- */
+  pauseToggle(){
+    const s=this.s;if(!s||s.phase==="done")return;
+    s.paused=!s.paused;
+    if(s.paused){Coach.cancel();}
+    else{
+      s.last=performance.now();const it=this.cur();let t=["Resuming."];
+      if(s.phase==="prep")t.push("Get ready for "+EX[it.id].name+".");
+      else if(s.phase==="rest")t.push(Math.ceil(s.rem/1000)+" seconds of rest left.");
+      else if(it.type==="time")t.push(s.running?"Keep going.":"Press start when ready.");
+      else t.push(`Continue set ${s.set+1}.`);
+      Coach.say(t,{interrupt:true});
+    }
+    this.setCtl();this.ui();
+  },
+  primary(){
+    const s=this.s;if(s.paused){this.pauseToggle();return;}
+    if(s.phase==="prep"||s.phase==="rest"){Coach.cancel();this.beginWork();}
+    else if(s.phase==="work"){
+      const it=this.cur();
+      if(it.type==="time"&&!s.running&&!s.timeUp){s.running=true;s.last=performance.now();Sfx.go();Coach.say("Begin.",{interrupt:true});this.setCtl();this.ui();}
+      else this.completeSet();
+    }
+  },
+  add(sec){const s=this.s;if(s.paused||(s.phase!=="rest"&&s.phase!=="prep"))return;s.rem+=sec*1000;s.total+=sec*1000;s.flags={};toast("+"+sec+" seconds");this.ui();},
+  takeBreak(){
+    const s=this.s;if(s.paused||s.phase==="done")return;
+    if(s.phase==="rest"||s.phase==="prep"){this.add(60);return;}
+    if(s.phase==="work"){
+      s.phase="rest";s.isBreak=true;s.rem=s.total=60000;s.flags={};s.running=false;s.timeUp=false;
+      Coach.say(["Take your time.","Enjoy a one minute break and breathe slowly. You can add more time or resume whenever you are ready."],{interrupt:true});
+      this.setCtl();this.ui();
+    }
+  },
+  skipEx(){const s=this.s;if(s.paused)return;Coach.say("Skipping this exercise.",{interrupt:true});this.nextExercise();},
+  repeat(){
+    const it=this.cur(),e=EX[it.id];
+    Modal.show({title:e.name,body:`<p><b>Start:</b> ${e.start}</p><ol class="steps mt">${e.steps.map(x=>`<li>${x}</li>`).join("")}</ol><p class="mt"><b>Breathing:</b> ${e.breathing}</p><p class="mt mu xs">${SAFE}</p>`,actions:[{label:"Close",cls:"ghost"}]});
+    if(!this.s.paused)Coach.say(this.fullText(it),{interrupt:true});
+  },
+  mute(){store.voice.muted=!store.voice.muted;if(store.voice.muted)Coach.cancel();save();this.ui(true);toast(store.voice.muted?"Voice coach muted":"Voice coach on");},
+  hold(){const s=this.s;s._wasPaused=s.paused;if(!s.paused)this.pauseToggle();},
+  release(){const s=this.s;if(s&&s.phase!=="done"&&s.paused&&!s._wasPaused)this.pauseToggle();},
+  askExit(){
+    const s=this.s;if(!s||s.phase==="done")return;
+    if(Modal.open)return;
+    this.hold();
+    Modal.show({title:"Finish workout?",body:"Your completed sets will be saved. You can come back and continue later today.",actions:[
+      {label:"Keep going",cls:"",fn:()=>this.release()},
+      {label:"Finish and save",cls:"ghost",fn:()=>this.end(false)},
+      {label:"Leave without saving",cls:"ghost",fn:()=>this.discard()}]});
+  },
+  unwell(){
+    if(Modal.open)return;this.hold();Coach.cancel();
+    Modal.show({title:"Take care of yourself",body:"It is completely okay to stop. "+SAFE+" If it does not pass, tell a parent or another adult you trust, or get medical help.",actions:[
+      {label:"Rest a little longer (stay paused)",cls:"",fn:()=>{}},
+      {label:"I feel better, resume",cls:"ghost",fn:()=>{this.s._wasPaused=false;this.release();}},
+      {label:"End workout and save",cls:"ghost",fn:()=>this.end(false)}]});
+  },
+  discard(){this.teardown();Layer.closeAll();App.render();},
+  teardown(){clearInterval(this.iv);this.iv=null;try{if(this.wake)this.wake.release();}catch(e){}this.wake=null;Coach.cancel();if(this.s)this.s.phase="done";},
+  end(completed){
+    const s=this.s;if(!s||s.phase==="done")return;
+    const dur=Math.round(s.elapsed/1000);
+    this.teardown();
+    const items=s.items,exDone=items.filter(i=>i.done>=i.sets).length,setsDone=items.reduce((a,i)=>a+i.done,0),setsTotal=items.reduce((a,i)=>a+i.sets,0);
+    const entry={id:Date.now(),date:dateKey(),day:s.day,title:DAYS[s.day].title,icon:DAYS[s.day].icon,secs:dur,exDone,exTotal:items.length,setsDone,setsTotal,partial:!(exDone===items.length)};
+    if(s.setsAll>0){store.history.push(entry);save();}
+    Sfx.fin();
+    const full=entry.exDone===entry.exTotal;
+    if(s.setsAll>0)Coach.say(full?["Workout complete.",`Your total time was ${humanDur(dur)}.`,"Great work today. Be proud of your consistency. Drink some water and rest well."]:["Workout finished.",`Your total time was ${humanDur(dur)}.`,`You completed ${exDone} of ${items.length} exercises. That is a good effort. Rest well.`]);
+    this.showSummary(entry,s.setsAll>0,full);
+  },
+  showSummary(entry,saved,full){
+    Layer.replace(el=>{
+      el.innerHTML=`<div class="pad scr" style="text-align:center;padding-top:calc(50px + env(safe-area-inset-top))"><div style="font-size:70px">${saved?(full?"🎉":"👏"):"🌿"}</div><h1 class="mt">${saved?(full?"Workout complete!":"Nice effort!"):"No worries"}</h1>
+      <p class="mu mt">${saved?(full?"You showed up and finished. That is what progress looks like.":"Every session counts. Rest up and come back when you are ready."):"No sets were completed this time. Rest is part of training."}</p>
+      ${saved?`<div class="row mt2" style="gap:8px"><div class="stat"><b>${fmt(entry.secs)}</b><span class="xs mu">Total time</span></div><div class="stat"><b>${entry.setsDone}</b><span class="xs mu">Sets</span></div><div class="stat"><b>${entry.exDone}/${entry.exTotal}</b><span class="xs mu">Exercises</span></div></div>`:""}
+      <div class="card mt2 safe" style="text-align:left"><b>Cool-down</b><p class="sm mt">Walk slowly for a minute, drink some water, and stretch if you like.</p></div>
+      <button class="btn big mt2" onclick="Layer.closeAll();App.goTab('progress')">See progress</button>
+      <button class="btn ghost big mt" onclick="Layer.closeAll();App.goTab('home')">Back to home</button></div>`;
+    },{});
+  },
+  /* ----- UI ----- */
+  mountUI(el){
+    const s=this.s;
+    el.innerHTML=`<div class="pad" style="padding-top:calc(10px + env(safe-area-inset-top))">
+    <div class="topbar"><button class="ib" aria-label="Exit" onclick="Player.askExit()">✕</button>
+      <div style="text-align:center;flex:1"><div class="xs mu" id="pCount"></div><div class="sm" style="font-weight:700" id="pClock"></div></div>
+      <button class="ib" id="pMute" aria-label="Mute voice coach" onclick="Player.mute()">🔊</button></div>
+    <div class="bar"><i id="pBar" style="width:0"></i></div><div class="xs mu mt" id="pProg" style="text-align:center"></div>
+    ${Coach.supported?"":`<div class="warnbar">Voice coach is not available in this browser. Text instructions still work.</div>`}
+    <div class="demo mt" id="pDemo"></div>
+    <div class="row sp mt"><div><h2 id="pName"></h2><div class="xs mu" id="pMus"></div></div><span class="chip ac" id="pBadge"></span></div>
+    <div class="ring mt" id="pRing"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="pFg" cx="60" cy="60" r="54" stroke-dasharray="339.29" stroke-dashoffset="0"/></svg><div class="mid"><div class="big" id="pBig">0</div><div class="lab" id="pLab"></div></div></div>
+    <div class="dots mt" id="pDots"></div>
+    <div class="mt" style="text-align:center;min-height:44px"><div class="sm" id="pCue"></div></div>
+    <div class="mt" id="pCtl"></div>
+    <div class="warnbar mt">${SAFE}</div>
+    <button class="btn ghost sm" style="width:100%" onclick="Player.unwell()">I don't feel well</button></div>`;
+    s.demoFor=null;this.mountExerciseUI();this.setCtl();this.ui(true);
+  },
+  mountExerciseUI(){
+    const s=this.s;if(!$("pDemo"))return;const it=this.cur(),e=EX[it.id];
+    if(s.demoFor!==s.ex){s.demoFor=s.ex;Demo.mount($("pDemo"),it.id);}
+    $("pName").textContent=e.name;$("pMus").textContent=e.muscles.join(" · ");
+    $("pDots").innerHTML=Array.from({length:it.sets},(_,i)=>`<i id="dot${i}"></i>`).join("");
+  },
+  setCtl(){
+    const s=this.s;if(!$("pCtl"))return;const it=this.cur();let pri,sec="";
+    const b=(l,f,c,dis)=>`<button class="btn ghost sm ${c||""}" ${dis?"disabled":""} onclick="${f}">${l}</button>`;
+    if(s.paused)pri="Resume";
+    else if(s.phase==="prep")pri="Start now";
+    else if(s.phase==="rest")pri="Skip rest";
+    else if(it.type==="time")pri=s.timeUp?"Time!":(s.running?"Complete set":"Start timer");
+    else pri="Complete set ✓";
+    const rt=s.phase==="rest"||s.phase==="prep";
+    if(s.isBreak&&!s.paused)pri="Resume exercise";
+    sec=b(s.paused?"▶ Resume":"⏸ Pause","Player.pauseToggle()")+b("⏭ Skip exercise","Player.skipEx()","",s.paused)+(rt?b("+15 sec","Player.add(15)","",s.paused)+b("+30 sec","Player.add(30)","",s.paused):"")+b("☕ Take a break","Player.takeBreak()","",s.paused)+b("🔁 Repeat instructions","Player.repeat()")+b("🏁 Finish workout","Player.askExit()");
+    $("pCtl").innerHTML=`<button class="btn big" style="${s.paused?"background:var(--ac2);color:#fff":""}" ${s.timeUp&&!s.paused?"disabled":""} onclick="Player.primary()">${pri}</button><div class="ctl mt">${sec}</div>`;
+  },
+  ui(force){
+    const s=this.s;if(!s||!$("pClock"))return;
+    const it=this.cur(),e=EX[it.id],tot=s.items.reduce((a,i)=>a+i.sets,0),dn=s.items.reduce((a,i)=>a+i.done,0),exd=s.items.filter(i=>i.done>=i.sets).length;
+    $("pClock").textContent="⏱ "+fmt(s.elapsed/1000);
+    $("pCount").textContent=`${it.sec} · Exercise ${Math.min(s.ex+1,s.items.length)} of ${s.items.length}`;
+    $("pBar").style.width=Math.round(dn/tot*100)+"%";
+    $("pProg").textContent=`${exd}/${s.items.length} exercises · ${dn}/${tot} sets`;
+    $("pMute").textContent=(!Coach.supported||store.voice.muted||!store.voice.on)?"🔇":"🔊";
+    $("pMute").classList.toggle("on",!!store.voice.muted);
+    let big,lab,frac=1,cls="";
+    if(s.phase==="prep"){big=Math.ceil(s.rem/1000);lab=(Coach.busy()&&s.wait<30000)?"Listen…":"Get ready";frac=s.rem/s.total;cls="prep";}
+    else if(s.phase==="rest"){big=Math.ceil(s.rem/1000);lab=s.isBreak?"Break":"Rest";frac=s.rem/s.total;cls="rest";}
+    else if(it.type==="time"){big=s.timeUp?"Done!":Math.ceil(s.rem/1000);lab=s.timeUp?"Time is up":(s.running?"Seconds":"Ready");frac=s.rem/s.total;}
+    else{big=it.amt;lab="Reps"+(it.unit?" "+it.unit:"");}
+    if(s.paused)lab="Paused";
+    $("pBig").textContent=big;$("pLab").textContent=lab;
+    $("pRing").className="ring mt "+cls;
+    $("pFg").setAttribute("stroke-dashoffset",(339.29*(1-Math.max(0,Math.min(1,frac)))).toFixed(1));
+    $("pBadge").textContent=s.phase==="prep"?"Get ready":s.phase==="rest"?(s.isBreak?"Break time":`Rest · next set ${s.set+1}/${it.sets}`):`Set ${s.set+1} of ${it.sets}`;
+    for(let i=0;i<it.sets;i++){const d=$("dot"+i);if(d)d.className=i<it.done?"d":(i===s.set&&s.phase!=="rest"?"c":(i===s.set&&s.phase==="rest"?"c":""));}
+    $("pCue").innerHTML=s.phase==="rest"?`${s.isBreak?"Take as long as you need. Add time or resume when ready.":"Breathe slowly and shake out your muscles."}<br><span class="mu xs">Next: ${e.name}, set ${s.set+1}</span>`:(s.phase==="prep"?`<span class="mu">${e.start}</span>`:`<b class="hl">${e.cues[s.set%e.cues.length]}</b><br><span class="mu xs">${e.breathing}</span>`);
+    if(force)this.setCtl();
+  }
+};
+/* ================= APP ================= */
+const fdate=(k,o)=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,o||{weekday:"short",month:"short",day:"numeric"});};
+function weekSessions(mon){const out={};for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);out[dateKey(d)]=store.history.filter(h=>h.date===dateKey(d));}return out;}
+function weekStreak(){
+  const weeks=new Set(store.history.map(h=>{const [y,m,d]=h.date.split("-").map(Number);return dateKey(mondayOf(new Date(y,m-1,d)));}));
+  let n=0,cur=mondayOf(new Date());
+  if(!weeks.has(dateKey(cur)))cur.setDate(cur.getDate()-7);
+  while(weeks.has(dateKey(cur))){n++;cur.setDate(cur.getDate()-7);}
+  return n;
+}
+const sw=(on,fn)=>`<button class="sw ${on?"on":""}" role="switch" aria-checked="${on}" onclick="${fn}"></button>`;
+const ico=id=>`<div class="th">${thumbSVG(id)}</div>`;
+const App={view:"home",wk:0,mo:0,ctx:null,
+  goTab(t){this.view=t;document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));this.render();window.scrollTo(0,0);},
+  render(keep){const y=window.scrollY;$("screen").innerHTML=`<div class="${keep?"":"scr"}">${this["v_"+this.view]()}</div>`;if(keep)window.scrollTo(0,y);},
+  renderQuiet(){this.render(true);},
+  /* ---------- HOME ---------- */
+  v_home(){
+    const now=new Date(),di=dayIdx(now),D=DAYS[di],h=now.getHours();
+    const greet=h<12?"Good morning":h<18?"Good afternoon":"Good evening";
+    let s=`<div class="row sp mb"><div><div class="sm mu">${now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</div><h1>${greet} 👋</h1></div></div>`;
+    if(D.rest)s+=this.restCard(di);
+    else{
+      const d=store.daily[dateKey()],plans=dayPlans(di);
+      let state="new";
+      if(d&&d.day===di&&d.done){const any=Object.values(d.done).some(n=>n>0),all=plans.every((p,i)=>(d.done[i]||0)>=p.sets);state=all?"all":any?"part":"new";}
+      const lv=energyLevel();
+      s+=`<div class="card hero"><div style="font-size:46px;line-height:1">${D.icon}</div><div class="sm mu mt">Today's workout</div><h1>${D.title}</h1><p class="mu sm mt">${D.blurb}</p>
+      <div class="row wrap g8 mt"><span class="chip">⏱ ~${estMinutes(di)} min with rests</span><span class="chip">${D.ex.length} exercises</span><span class="chip">🏠 No equipment</span></div><p class="xs mu mt">Up to about 90 minutes, with warm-up, cooldown and plenty of rest. Take extra breaks any time, or finish early with no penalty.</p>
+      <div class="mt2 sm" style="font-weight:700">How is your energy today?</div>
+      <div class="seg mt" style="background:rgba(0,0,0,.18)">${[["low","Low"],["normal","Normal"],["good","Good"]].map(([k,l])=>`<button class="${lv===k?"on":""}" onclick="App.setEnergy('${k}')">${l}</button>`).join("")}</div>
+      <p class="xs mu mt">${lv==="low"?"Gentler today: fewer sets, shorter holds and longer rests.":lv==="good"?"Feeling good: a few more reps and slightly shorter rests.":"The standard plan. You can always rest more if you need to."}</p>
+      <button class="btn big mt2" onclick="App.startDay(${di})">${state==="part"?"▶ Continue workout":state==="all"?"↻ Do it again":"▶ Start workout"}</button></div>
+      <div class="row sp mb"><h2>Today's exercises</h2><span class="sm mu">Tap to preview</span></div>`;
+      s+=this.secList(di,(i,p,id)=>{const dn=d&&d.day===di&&(d.done[i]||0)>=p.sets;return `<button class="xrow ${dn?"done":""}" onclick="App.openEx(${di},${i})">${ico(id)}<div class="t"><b>${EX[id].name}</b><span class="sm mu">${planText(p)}</span></div><div class="ck">${dn?"✓":""}</div></button>`;});
+    }
+    s+=this.weekCard();
+    const v=store.voice;
+    s+=`<div class="card row sp mt"><div><b>🎙 Voice coach</b><div class="sm mu">${!Coach.supported?"Not available in this browser":!v.on?"Off":v.muted?"Muted":"On"} · speed ${v.rate.toFixed(2)}×</div></div><button class="btn ghost sm" onclick="App.openVoice()">Settings</button></div>
+    <div class="card safe sm">🌿 Go at your own pace. ${SAFE} Rest as much as you like.</div>`;
+    return s;
+  },
+  secList(di,fn){
+    const D=DAYS[di],plans=dayPlans(di),mins=secMinutes(di);let out="",cur="";
+    D.items.forEach((it,i)=>{
+      if(it.sec!==cur){cur=it.sec;out+=`<div class="row sp" style="margin:16px 2px 8px"><b class="hl" style="text-transform:uppercase;letter-spacing:.6px;font-size:13px">${cur}</b><span class="xs mu">~${fmtMin(mins[cur])}</span></div>`;}
+      out+=fn(i,plans[i],it.id);
+    });
+    return out;
+  },
+  restCard(di){
+    const nx=DAYS[(di+1)%7];
+    return `<div class="card hero" style="text-align:center"><div style="font-size:64px">🌙</div><h1>Rest day</h1><p class="mu mt">No workout today. Rest is when your body gets stronger, so enjoy it! 💤</p></div>
+    <div class="card"><h3>Easy ways to recharge</h3><div class="mt">${["Drink water and eat well","Get a good night's sleep","Take a relaxed walk if you feel like it","Do something fun that you enjoy"].map(x=>`<div style="padding:5px 0">🌱 ${x}</div>`).join("")}</div></div>
+    <button class="xrow" onclick="App.openDay(${(di+1)%7})"><div class="th" style="font-size:28px">${nx.icon}</div><div class="t"><b>Tomorrow: ${nx.title}</b><span class="sm mu">Tap to preview</span></div><span class="mu">›</span></button>
+    <button class="btn ghost big mt" onclick="App.goTab('schedule')">I'd still like to move today</button><div class="mb"></div>`;
+  },
+  weekCard(){
+    const mon=mondayOf(new Date()),ws=weekSessions(mon),td=dateKey();let n=0;
+    const cells=DAYS.map((D,i)=>{const d=new Date(mon);d.setDate(d.getDate()+i);const k=dateKey(d),dn=ws[k].length>0;if(dn)n++;return `<div class="day ${dn?"done":""} ${k===td?"today":""}">${D.short}<b>${dn?"✓":D.rest?"🌙":D.icon}</b></div>`;}).join("");
+    return `<div class="card mt"><div class="row sp"><h3>This week</h3><span class="chip ac">${n} workout${n===1?"":"s"} done</span></div><div class="week mt">${cells}</div><div class="bar mt"><i style="width:${Math.min(100,n/6*100)}%"></i></div></div>`;
+  },
+  setEnergy(l){store.energy={date:dateKey(),level:l};save();this.render(true);},
+  openVoice(){this.goTab("settings");setTimeout(()=>{const e=$("voiceCard");if(e)e.scrollIntoView({behavior:"smooth"});},60);},
+  startDay(di){
+    Sfx.beep(1,.01,.0001);
+    Player.start(di);
+  },
+  /* ---------- SCHEDULE ---------- */
+  v_schedule(){
+    const td=dayIdx(),mon=mondayOf(new Date()),ws=weekSessions(mon);
+    return `<h1 class="mb">Weekly schedule</h1><p class="sm mu mb">Each day is built for up to about 90 minutes, including warm-up, rests and cooldown. Never feel forced to finish: stop whenever you need, or set your energy to Low on the Home screen for a lighter session.</p>`+DAYS.map((D,i)=>{
+      const d=new Date(mon);d.setDate(d.getDate()+i);const dn=ws[dateKey(d)].length>0;
+      return `<button class="card row" style="width:100%;text-align:left;${i===td?"border-color:var(--ac)":""}" onclick="App.openDay(${i})"><div style="font-size:34px;width:50px;text-align:center">${D.icon}</div><div style="flex:1;min-width:0"><div class="row g8"><b>${D.name}</b>${i===td?`<span class="chip ac">Today</span>`:""}${dn?`<span class="chip">✓ Done</span>`:""}</div><div style="font-weight:700">${D.title}</div><div class="sm mu">${D.rest?"Rest and recover":D.ex.length+" exercises · ~"+estMinutes(i)+" min"}</div></div><span class="mu">›</span></button>`;}).join("");
+  },
+  openDay(i){
+    Layer.push(el=>{
+      const D=DAYS[i];
+      el.innerHTML=`<div class="pad scr"><div class="topbar"><button class="ib" onclick="Layer.pop()" aria-label="Back">←</button><b>${D.name}</b><span style="width:42px"></span></div>
+      <div class="card hero"><div style="font-size:44px">${D.icon}</div><h1>${D.title}</h1><p class="sm mu mt">${D.blurb}</p>
+      ${D.rest?"":`<div class="row wrap g8 mt"><span class="chip">⏱ ~${estMinutes(i)} min with rests</span><span class="chip">${D.ex.length} exercises</span></div><p class="xs mu mt">${D.secNames.map(n=>n+" ~"+fmtMin(secMinutes(i)[n])).join(" · ")}</p>`}</div>
+      ${D.rest?`<div class="card" style="text-align:center"><div style="font-size:50px">🌙</div><p class="mt">Rest day. No workout needed. Relax, drink water and sleep well.</p></div>`:
+      this.secList(i,(k,pl,id)=>`<button class="xrow" onclick="App.openEx(${i},${k})">${ico(id)}<div class="t"><b>${EX[id].name}</b><span class="sm mu">${planText(pl)}</span></div><span class="mu">›</span></button>`)+`<button class="btn big mt" onclick="App.startDay(${i})">▶ Start this workout</button>`}
+      ${i===5?`<div class="card safe sm mt">These are relaxation and mobility activities only. They do not change the shape of your face or bones.</div>`:""}</div>`;
+    });
+  },
+  /* ---------- EXERCISE DETAIL ---------- */
+  openEx(di,pos){this.ctx={list:DAYS[di].ex.slice(),ovs:DAYS[di].items.map(x=>x.ov),i:pos,title:DAYS[di].title};Layer.push(el=>this.renderEx(el));},
+  openLib(id){const l=Object.keys(EX);this.ctx={list:l,i:l.indexOf(id),title:"Exercise library"};Layer.push(el=>this.renderEx(el));},
+  renderEx(el){
+    const c=this.ctx,id=c.list[c.i],e=EX[id],ov=c.ovs?c.ovs[c.i]:{},cf=cfgOf(id,ov),n=c.list.length,isT=e.type==="time",pl=planOf(id,ov);
+    const stp=(f,v,l,u)=>`<div class="setrow"><div><b>${l}</b></div><div class="stp"><button onclick="App.adj('${f}',-1)" aria-label="Decrease ${l}">−</button><output id="v_${f}">${v}${u}</output><button onclick="App.adj('${f}',1)" aria-label="Increase ${l}">+</button></div></div>`;
+    el.innerHTML=`<div class="pad scr"><div class="topbar"><button class="ib" onclick="Layer.pop()" aria-label="Back">←</button><div style="text-align:center"><div class="xs mu">${c.title}</div><b>${c.i+1} / ${n}</b></div><button class="ib" onclick="App.hear()" aria-label="Hear instructions">🔊</button></div>
+    <div class="demo" id="exDemo"></div>${Demo.strip(e)}
+    <h1 class="mt2">${e.name}</h1>
+    <div class="row wrap g8 mt">${e.muscles.map(m=>`<span class="chip ac">${m}</span>`).join("")}<span class="chip">${isT?"Timed":"Reps"}</span><span class="chip">⏱ ~${fmtMin(estSecs(pl))}</span></div>
+    ${e.note?`<div class="card safe sm mt">${e.note}</div>`:""}
+    <div class="card mt"><h3>Your settings</h3>${stp("sets",cf.sets,"Sets","")}${stp("amt",cf.amt,isT?"Duration":"Repetitions",isT?" s":(e.unit?" "+e.unit:""))}${stp("rest",cf.rest,"Rest between sets"," s")}
+    <button class="btn ghost sm mt" onclick="App.resetEx()">Reset to default</button><p class="xs mu mt">Your energy level on the Home screen adjusts these automatically.</p></div>
+    <div class="card"><h3>Starting position</h3><p class="mt sm">${e.start}</p><h3 class="mt2">Step by step</h3><ol class="steps mt">${e.steps.map(x=>`<li>${x}</li>`).join("")}</ol></div>
+    <div class="card"><h3>🫁 Breathing</h3><p class="mt sm">${e.breathing}</p></div>
+    <div class="card"><h3>Common mistakes</h3><ul class="mist mt">${e.mistakes.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+    <div class="card"><h3>Easier option</h3><p class="mt sm">${e.easier}</p></div>
+    <div class="card safe sm">🌿 Form first, reps second. ${SAFE}</div>
+    <div class="row g8 mt"><button class="btn ghost" style="flex:1" ${c.i===0?"disabled":""} onclick="App.exNav(-1)">← Previous</button><button class="btn" style="flex:1" ${c.i===n-1?"disabled":""} onclick="App.exNav(1)">Next →</button></div></div>`;
+    Demo.mount($("exDemo"),id);
+  },
+  exNav(d){this.ctx.i=Math.max(0,Math.min(this.ctx.list.length-1,this.ctx.i+d));$("layer").scrollTop=0;Layer.show();},
+  adj(f,dir){
+    const id=this.ctx.list[this.ctx.i],e=EX[id],o=store.ex[id]||(store.ex[id]={}),c=cfgOf(id,this.ctx.ovs?this.ctx.ovs[this.ctx.i]:{}),isT=e.type==="time";
+    const R={sets:[1,8,1],amt:isT?[5,180,5]:[1,50,1],rest:[5,300,5]}[f];
+    const v=Math.max(R[0],Math.min(R[1],c[f]+dir*R[2]));o[f]=v;save();
+    $("v_"+f).textContent=v+(f==="sets"?"":f==="rest"?" s":isT?" s":(e.unit?" "+e.unit:""));
+  },
+  resetEx(){delete store.ex[this.ctx.list[this.ctx.i]];save();Layer.show();toast("Back to default");},
+  hear(){const e=EX[this.ctx.list[this.ctx.i]];if(!Coach.enabled()){toast(Coach.supported?"Voice coach is off or muted":"Voice is not available in this browser");return;}Coach.say([e.name+".","Starting position. "+e.start,e.how,e.breathing],{interrupt:true});},
+  /* ---------- PROGRESS ---------- */
+  v_progress(){
+    const H=store.history;
+    const tot=H.reduce((a,h)=>a+h.secs,0),exs=H.reduce((a,h)=>a+h.exDone,0),sets=H.reduce((a,h)=>a+h.setsDone,0);
+    const th=Math.floor(tot/3600),tm=Math.round((tot%3600)/60);
+    const mon=mondayOf(new Date());mon.setDate(mon.getDate()+this.wk*7);const ws=weekSessions(mon);
+    const mins=DAYS.map((_,i)=>{const d=new Date(mon);d.setDate(d.getDate()+i);return ws[dateKey(d)].reduce((a,h)=>a+h.secs,0)/60;});
+    const mx=Math.max(15,...mins);
+    const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+this.mo);
+    const y=base.getFullYear(),m=base.getMonth(),first=new Date(y,m,1),dim=new Date(y,m+1,0).getDate(),lead=dayIdx(first);
+    const days=new Set(H.map(h=>h.date)),td=dateKey();
+    let cal=["M","T","W","T","F","S","S"].map(x=>`<span class="h">${x}</span>`).join("")+"<span></span>".repeat(lead);
+    for(let d=1;d<=dim;d++){const k=y+"-"+pad(m+1)+"-"+pad(d);cal+=`<span class="${days.has(k)?"d1":""} ${k===td?"td":""}">${d}</span>`;}
+    const st=weekStreak();
+    return `<h1 class="mb">Progress</h1>
+    <div class="row" style="gap:8px"><div class="stat"><b>${H.length}</b><span class="xs mu">Workouts</span></div><div class="stat"><b>${th?th+"h "+tm+"m":Math.round(tot/60)+"m"}</b><span class="xs mu">Total time</span></div><div class="stat"><b>${exs}</b><span class="xs mu">Exercises</span></div></div>
+    <div class="card mt row sp"><div><b>🔥 Weekly streak</b><div class="sm mu">${st?`${st} week${st>1?"s":""} in a row with at least one workout`:"Do a workout this week to start a streak"}</div></div><div style="font-size:30px;font-weight:800" class="hl">${st}</div></div>
+    <div class="card"><div class="row sp"><button class="ib" onclick="App.wk--;App.render(true)" aria-label="Previous week">‹</button><div style="text-align:center"><b>${this.wk===0?"This week":"Week of "+mon.toLocaleDateString(undefined,{month:"short",day:"numeric"})}</b><div class="xs mu">Minutes active per day</div></div><button class="ib" ${this.wk>=0?"disabled style='opacity:.3'":""} onclick="App.wk++;App.render(true)" aria-label="Next week">›</button></div>
+    <div class="chart mt2">${mins.map((v,i)=>`<div><span>${v?Math.round(v):""}</span><i style="height:${Math.max(3,v/mx*84)}px;${v?"":"opacity:.25"}"></i><span>${DAYS[i].short[0]}</span></div>`).join("")}</div></div>
+    <div class="card"><div class="row sp"><button class="ib" onclick="App.mo--;App.render(true)" aria-label="Previous month">‹</button><b>${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</b><button class="ib" ${this.mo>=0?"disabled style='opacity:.3'":""} onclick="App.mo++;App.render(true)" aria-label="Next month">›</button></div><div class="cal mt">${cal}</div><p class="xs mu mt">Highlighted days are days you worked out.</p></div>
+    <div class="card"><h3>Sets completed: ${sets}</h3><p class="sm mu mt">Progress is about showing up, building skills and feeling stronger over time. Every session counts.</p></div>
+    <h2 class="mb mt2">Workout history</h2>
+    ${H.length?H.slice().reverse().slice(0,40).map(h=>`<div class="card row sp" style="padding:12px"><div class="row"><div style="font-size:28px">${h.icon||"💪"}</div><div><b>${h.title}</b><div class="sm mu">${fdate(h.date)} · ${fmt(h.secs)} · ${h.setsDone} sets</div></div></div><span class="chip ${h.partial?"":"ac"}">${h.partial?`${h.exDone}/${h.exTotal}`:"✓ Full"}</span></div>`).join(""):`<div class="card" style="text-align:center"><div style="font-size:40px">🌱</div><p class="mt mu">No workouts yet. Your first session will show up here.</p></div>`}`;
+  },
+  /* ---------- SETTINGS ---------- */
+  v_settings(){
+    const v=store.voice,t=store.timers,cust=Object.keys(store.ex).length;
+    let vopts=`<option value="">Default voice</option>`;
+    const vs=Coach.voices.slice().sort((a,b)=>{const l=(navigator.language||"en").slice(0,2),x=a.lang.startsWith(l)?0:1,y=b.lang.startsWith(l)?0:1;return x-y||a.name.localeCompare(b.name);});
+    vs.forEach(o=>{vopts+=`<option value="${o.voiceURI}" ${o.voiceURI===v.uri?"selected":""}>${o.name} (${o.lang})</option>`;});
+    const row=(l,sub,ctl)=>`<div class="setrow"><div><b>${l}</b>${sub?`<div class="xs mu">${sub}</div>`:""}</div>${ctl}</div>`;
+    return `<h1 class="mb">Settings</h1>
+    <div class="card"><h3>Appearance</h3><div class="seg mt"><button class="${store.theme==="dark"?"on":""}" onclick="App.theme('dark')">🌙 Dark</button><button class="${store.theme==="light"?"on":""}" onclick="App.theme('light')">☀️ Light</button></div>${row("Sound effects","Beeps for countdowns and completed sets",sw(store.sfx,"App.tg('sfx')"))}</div>
+    <div class="card" id="voiceCard"><h3>🎙 Voice coach</h3>
+    ${Coach.supported?"":`<p class="warnbar" style="text-align:left">Speech is not available in this browser. The workout still works with on-screen instructions.</p>`}
+    ${row("Enable voice coach","Spoken instructions during workouts",sw(v.on,"App.tg('voice.on')"))}
+    ${row("Mute now","Instantly silences the coach",sw(v.muted,"App.tg('voice.muted')"))}
+    <div class="setrow col" style="align-items:stretch"><div class="row sp"><b>Volume</b><span class="sm mu" id="lVol">${Math.round(v.vol*100)}%</span></div><input type="range" min="0" max="1" step="0.05" value="${v.vol}" oninput="App.rng('voice.vol',this.value)" aria-label="Volume"></div>
+    <div class="setrow col" style="align-items:stretch"><div class="row sp"><b>Speech speed</b><span class="sm mu" id="lRate">${v.rate.toFixed(2)}×</span></div><input type="range" min="0.6" max="1.4" step="0.05" value="${v.rate}" oninput="App.rng('voice.rate',this.value)" aria-label="Speech speed"></div>
+    <div class="setrow col" style="align-items:stretch"><b>Voice</b><select class="mt" onchange="App.setVoice(this.value)" ${Coach.supported?"":"disabled"}>${vopts}</select><div class="xs mu mt">${vs.length?"":"No voice list reported by this browser; the default voice will be used."}</div></div>
+    ${row("Exercise instructions","Explain the starting position before each exercise",sw(v.instr,"App.tg('voice.instr')"))}
+    ${row("Motivational phrases","Occasional encouragement",sw(v.motiv,"App.tg('voice.motiv')"))}
+    <button class="btn ghost sm mt" onclick="App.testVoice()">▶ Test voice</button></div>
+    <div class="card"><h3>⏱ Timers</h3>
+    ${row("Get-ready time","Time to get into position before each exercise",`<div class="stp"><button onclick="App.prep(-1)" aria-label="Less">−</button><output id="v_prep">${t.prep} s</output><button onclick="App.prep(1)" aria-label="More">+</button></div>`)}
+    ${row("Auto-start timed exercises","Start the countdown automatically",sw(t.autoTimed,"App.tg('timers.autoTimed')"))}
+    ${row("Keep screen awake","During workouts, where supported",sw(t.wake,"App.tg('timers.wake')"))}</div>
+    <div class="card"><h3>🏋️ Exercise settings</h3><p class="sm mu mt">Open any exercise to change its sets, reps, duration and rest. ${cust?`<b class="hl">${cust} customized.</b>`:""}</p>
+    <div class="mt">${Object.keys(EX).map(id=>`<button class="xrow" style="padding:8px" onclick="App.openLib('${id}')">${ico(id)}<div class="t"><b>${EX[id].name}</b><span class="xs mu">${planText(planOf(id))}</span></div><span class="mu">›</span></button>`).join("")}</div>
+    <button class="btn ghost sm mt" onclick="App.resetAllEx()">Reset all exercise settings</button></div>
+    <div class="card"><h3>Data</h3>${persist?"":`<p class="warnbar" style="text-align:left">Saving is not available in this browser mode, so progress will not be kept after you close the page.</p>`}
+    <p class="sm mu mt">Everything is stored only on this device.</p>
+    <button class="btn warn big mt" onclick="App.confirmReset(false)">Reset progress</button><button class="btn bad big mt" onclick="App.confirmReset(true)">Reset all app data</button></div>
+    <div class="card safe sm">🌿 This app is for general fitness only. ${SAFE} Check with a doctor if you have a health concern.</div>`;
+  },
+  tg(path){const p=path.split("."),k=p.pop();let o=store;p.forEach(x=>o=o[x]);o[k]=!o[k];if(path==="voice.muted"&&o[k])Coach.cancel();if(path==="voice.on"&&!o[k])Coach.cancel();save();this.render(true);},
+  rng(path,val){const p=path.split("."),k=p.pop();let o=store;p.forEach(x=>o=o[x]);o[k]=parseFloat(val);save();if(k==="vol")$("lVol").textContent=Math.round(o[k]*100)+"%";else $("lRate").textContent=o[k].toFixed(2)+"×";},
+  setVoice(u){store.voice.uri=u;save();},
+  prep(d){store.timers.prep=Math.max(3,Math.min(30,store.timers.prep+d));save();$("v_prep").textContent=store.timers.prep+" s";},
+  theme(t){store.theme=t;save();applyTheme();this.render(true);},
+  testVoice(){if(!Coach.supported){toast("Speech is not available in this browser");return;}if(!store.voice.on||store.voice.muted){toast("Turn on the voice coach and unmute first");return;}Coach.say("Hi, I'm your coach. Let's move at your pace, breathe calmly, and listen to your body.",{interrupt:true});},
+  resetAllEx(){store.ex={};save();this.render(true);toast("Exercise settings reset");},
+  confirmReset(all){
+    Modal.show({title:all?"Reset all app data?":"Reset progress?",body:all?"This deletes your workout history, today's progress and all your settings, including exercise and voice settings. This cannot be undone.":"This deletes your workout history and today's completed sets. Your settings are kept. This cannot be undone.",actions:[
+      {label:"Cancel",cls:"ghost"},
+      {label:all?"Yes, reset everything":"Yes, reset progress",cls:"bad",fn:()=>{
+        if(all){Coach.cancel();store=DEF();try{localStorage.removeItem(KEY);}catch(e){}applyTheme();}
+        else{store.history=[];store.daily={};}
+        save();this.wk=0;this.mo=0;this.render();toast(all?"All data reset":"Progress reset");}}]});
+  }
+};
+/* ---------- init ---------- */
+function init(){
+  load();
+  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-14);const ck=dateKey(cutoff);
+  Object.keys(store.daily).forEach(k=>{if(k<ck)delete store.daily[k];});
+  applyTheme();Coach.init();
+  document.querySelectorAll("#nav button").forEach(b=>b.addEventListener("click",()=>{if(Layer.stack.some(l=>l.meta.player))return;if(Layer.stack.length)Layer.closeAll();App.goTab(b.dataset.tab);}));
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&Player.s&&Player.s.phase!=="done"&&!Player.s.paused)Player.pauseToggle();});
+  App.render();
+  Sync.init();
+}
+window.addEventListener("DOMContentLoaded",init);
+if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){window.addEventListener("load",()=>{try{navigator.serviceWorker.register("sw.js").catch(()=>{});}catch(e){}});}
+</script>
+</body>
+</html>
